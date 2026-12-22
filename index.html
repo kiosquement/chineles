@@ -1,0 +1,3718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0e11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ChineLens" />
+  <meta name="description" content="Scanner visuel d'occasion — identification IA, cotes Cardmarket (TCGdex) & Open Library, calcul de marge et suivi du butin." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>ChineLens</title>
+  <style>
+    :root {
+      --bg: #0d0e11;
+      --bg-deep: #07080a;
+      --panel: #15171c;
+      --panel-2: #1c1f26;
+      --panel-3: #242832;
+      --line: #2d323e;
+      --line-soft: rgba(235, 232, 223, 0.12);
+      --text: #ebe8df;
+      --muted: #9b988e;
+      --dim: #6e6c65;
+      --amber: #d9a441;
+      --amber-soft: rgba(217, 164, 65, 0.16);
+      --emerald: #3aa876;
+      --emerald-soft: rgba(58, 168, 118, 0.16);
+      --terra: #cf5e48;
+      --terra-soft: rgba(207, 94, 72, 0.16);
+      --sky: #5c9bd6;
+      --sky-soft: rgba(92, 155, 214, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--amber);
+      color: #111214;
+      border-color: var(--amber);
+    }
+
+    button.emerald {
+      background: var(--emerald);
+      color: #0b130f;
+      border-color: var(--emerald);
+    }
+
+    button.danger {
+      background: var(--terra-soft);
+      color: #f39a89;
+      border-color: rgba(207, 94, 72, 0.45);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    button.icon-btn {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(21, 23, 28, 0.92);
+      border: 1px solid var(--line);
+    }
+
+    button.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amber);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: calc(8px + var(--safe-top)) 10px 8px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0 11px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex: 0 0 auto;
+    }
+    .status-dot.live { background: var(--emerald); box-shadow: 0 0 8px rgba(58, 168, 118, 0.7); }
+    .status-dot.busy { background: var(--amber); animation: pulse 0.9s infinite alternate; }
+    .status-dot.err  { background: var(--terra); }
+
+    @keyframes pulse {
+      from { opacity: 0.45; }
+      to   { opacity: 1; }
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .chip-btn.ok {
+      background: var(--emerald-soft);
+      border-color: rgba(58, 168, 118, 0.45);
+      color: #7ee0b3;
+    }
+    .chip-btn.warn {
+      background: var(--amber-soft);
+      border-color: rgba(217, 164, 65, 0.5);
+      color: var(--amber);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .top-actions .icon-btn {
+      width: 38px;
+      min-width: 38px;
+      height: 38px;
+    }
+
+    /* VIEWFINDER STAGE */
+    .vf-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-deep);
+      touch-action: none;
+    }
+
+    /* Subtle analog film grain overlay (non-blocking) */
+    .vf-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.055;
+      background-image:
+        repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.6) 0 1px, transparent 1px 4px),
+        repeating-radial-gradient(circle at 78% 64%, rgba(0,0,0,0.9) 0 1px, transparent 1px 5px);
+      background-size: 9px 9px, 11px 11px;
+    }
+
+    .media-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #liveVideo, #stillImg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    #overlaySvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    #cropCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 8;
+      display: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Subtle viewfinder corner brackets */
+    .vf-corners {
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.48;
+    }
+    .vf-corners::before, .vf-corners::after,
+    .vf-corners i::before, .vf-corners i::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--amber);
+      border-style: solid;
+    }
+    .vf-corners::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .vf-corners::after  { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .vf-corners i::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .vf-corners i::after  { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    /* Idle empty screen */
+    .idle-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      gap: 14px;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(217, 164, 65, 0.08), transparent 62%),
+        var(--bg-deep);
+      overflow-y: auto;
+    }
+
+    .idle-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .idle-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+
+    .idle-sub {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      max-width: 340px;
+      margin: 0;
+    }
+
+    .idle-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .idle-actions .span-2 {
+      grid-column: span 2;
+    }
+
+    .manual-box {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .key-banner {
+      width: 100%;
+      max-width: 340px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 164, 65, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #f3d28f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    /* Stage HUD floating pills */
+    .stage-status {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(13, 14, 17, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      max-width: calc(100% - 110px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      display: none;
+    }
+    .stage-status.show { display: block; }
+    .stage-status.busy { border-color: var(--amber); color: var(--amber); }
+    .stage-status.err  { border-color: var(--terra); color: #f6a090; }
+    .stage-status.ok   { border-color: var(--emerald); color: #84e6ba; }
+
+    .vf-rail {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 11;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vf-rail .icon-btn {
+      width: 42px;
+      min-width: 42px;
+      height: 42px;
+      font-size: 17px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+
+    .vf-left-tools {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 11;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .vf-left-tools button {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      background: rgba(13, 14, 17, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    /* Stability bar for LIVE mode */
+    .stab-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      overflow: hidden;
+      z-index: 10;
+      display: none;
+    }
+    .stab-bar.show { display: block; }
+    .stab-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.08s linear;
+    }
+
+    /* Crop hint banner */
+    .crop-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 12;
+      background: rgba(13, 14, 17, 0.94);
+      border: 1px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .crop-bar.show { display: flex; }
+
+    /* RESULT SHEET (below stage or expanded overlay) */
+    .result-sheet {
+      flex: 0 0 auto;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      display: none;
+      flex-direction: column;
+      max-height: 48dvh;
+      z-index: 16;
+      transition: max-height 0.18s ease;
+    }
+    .result-sheet.show { display: flex; }
+    .result-sheet.collapsed { max-height: 82px; }
+    .result-sheet.full { max-height: 70dvh; }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px 7px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--line-soft);
+      flex: 0 0 auto;
+    }
+
+    .sheet-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sheet-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+
+    .src-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .src-badge.real { background: var(--emerald-soft); color: #84e6ba; border: 1px solid rgba(58,168,118,0.45); }
+    .src-badge.ai   { background: var(--amber-soft); color: #f0ca7d; border: 1px solid rgba(217,164,65,0.45); }
+    .src-badge.info { background: var(--sky-soft); color: #9fc8ef; border: 1px solid rgba(92,155,214,0.4); }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .verdict-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .verdict-pill.great { background: var(--emerald-soft); color: #82e8b8; border-color: var(--emerald); }
+    .verdict-pill.good  { background: var(--sky-soft); color: #9fd0fb; border-color: var(--sky); }
+    .verdict-pill.fair  { background: var(--amber-soft); color: #f3ce84; border-color: var(--amber); }
+    .verdict-pill.high  { background: var(--terra-soft); color: #f69f8f; border-color: var(--terra); }
+
+    .sheet-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+      flex: 0 0 auto;
+    }
+    .sheet-tabs button {
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      min-height: 38px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sheet-tabs button.active {
+      color: var(--amber);
+      border-bottom-color: var(--amber);
+      background: rgba(217, 164, 65, 0.06);
+    }
+
+    .sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Price row */
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 8px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .price-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .price-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .price-val.mid {
+      font-size: 22px;
+      color: var(--amber);
+    }
+
+    .note-line {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 0 0 9px;
+    }
+
+    .tcg-compare {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      margin-bottom: 9px;
+    }
+    .tcg-compare img {
+      width: 62px;
+      height: 86px;
+      object-fit: contain;
+      border-radius: 5px;
+      background: #0a0b0d;
+      flex: 0 0 auto;
+    }
+    .tcg-compare-info {
+      font-size: 12px;
+      line-height: 1.4;
+      min-width: 0;
+    }
+    .tcg-compare-info strong { color: var(--text); }
+
+    .query-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .query-row input {
+      min-height: 40px;
+      padding: 8px 10px;
+    }
+    .query-row button {
+      min-height: 40px;
+      flex: 0 0 auto;
+    }
+
+    .links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .market-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 36px;
+    }
+    .market-link.accent {
+      border-color: rgba(217, 164, 65, 0.55);
+      background: var(--amber-soft);
+      color: #f3d28f;
+    }
+
+    .sources-list {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .sources-list a {
+      color: var(--sky);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--sky);
+    }
+
+    /* Nego tab */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .nego-summary {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .nego-stat-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .nego-stat-val { font-size: 18px; font-weight: 800; }
+    .nego-stat-val.pos { color: var(--emerald); }
+    .nego-stat-val.neg { color: var(--terra); }
+
+    /* Verif & Chat tab */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      accent-color: var(--emerald);
+      margin-top: 1px;
+      flex: 0 0 auto;
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .chat-msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .chat-msg.user {
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 164, 65, 0.35);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+    .chat-msg.ai {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      align-self: flex-start;
+      max-width: 92%;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .chat-input-row input {
+      min-height: 42px;
+    }
+
+    /* BOTTOM DOCK */
+    .dock {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px calc(10px + var(--safe-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      z-index: 20;
+    }
+
+    .dock-btn {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 58px;
+      position: relative;
+      padding: 2px 4px;
+    }
+    .dock-btn .circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text);
+    }
+    .badge-count {
+      position: absolute;
+      top: 0;
+      right: 6px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #111;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shutter {
+      width: 66px;
+      height: 66px;
+      min-width: 66px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 4px solid #2b2e37;
+      box-shadow: 0 0 0 2px var(--amber);
+      padding: 0;
+      position: relative;
+    }
+    .shutter::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #131417;
+      background: transparent;
+    }
+    .shutter.live-on {
+      box-shadow: 0 0 0 2.5px var(--emerald), 0 0 18px rgba(58, 168, 118, 0.55);
+    }
+    .shutter.busy::after {
+      border-top-color: var(--amber);
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .mode-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 66px;
+    }
+    .mode-stack button {
+      min-height: 22px;
+      padding: 0 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .mode-stack button.active {
+      background: var(--amber);
+      color: #111;
+      border-color: var(--amber);
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 8, 0.78);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      padding-bottom: calc(12px + var(--safe-bottom));
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .section-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin: 0;
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.42;
+      margin: 0;
+    }
+    .hint a {
+      color: var(--amber);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      accent-color: var(--amber);
+      flex: 0 0 auto;
+    }
+
+    .diag-kv {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 12px;
+    }
+    .diag-k { color: var(--muted); }
+    .diag-v { font-family: var(--mono); word-break: break-word; text-align: right; }
+    .diag-v.ok { color: #7ee0b3; }
+    .diag-v.bad { color: #f49b8a; }
+    .diag-v.warn { color: var(--amber); }
+
+    /* LOOT ITEMS */
+    .loot-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .loot-stat {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+    }
+    .loot-item {
+      display: flex;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      align-items: center;
+    }
+    .loot-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #0a0b0d;
+      flex: 0 0 auto;
+    }
+    .loot-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .loot-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .loot-sub { color: var(--muted); font-size: 11px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 80;
+      background: var(--panel-3);
+      color: var(--text);
+      border: 1px solid var(--amber);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: calc(100% - 28px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-input {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file inputs -->
+  <input id="inputNativeCam" class="hidden-input" type="file" accept="image/*" capture="environment" />
+  <input id="inputGallery" class="hidden-input" type="file" accept="image/*" />
+  <input id="inputVideoFile" class="hidden-input" type="file" accept="video/*" />
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <button id="btnOpenDiag" class="brand-pill" type="button" title="Diagnostic caméra et système">
+        <span id="statusDot" class="status-dot"></span>
+        <span>ChineLens</span>
+      </button>
+      <button id="btnKeyBadge" class="chip-btn warn" type="button">Clé IA ?</button>
+      <button id="btnInstallTop" class="chip-btn ok" type="button" style="display:none;">Installer</button>
+    </div>
+    <div class="top-actions">
+      <button id="btnSpeechToggle" class="icon-btn" type="button" title="Annonce vocale">🔇</button>
+      <button id="btnOpenSettings" class="icon-btn" type="button" title="Réglages">⚙️</button>
+    </div>
+  </header>
+
+  <!-- VIEWFINDER STAGE -->
+  <main id="vfStage" class="vf-stage">
+    <div id="mediaWrap" class="media-wrap">
+      <video id="liveVideo" autoplay playsinline muted></video>
+      <img id="stillImg" alt="Objet capturé" />
+    </div>
+
+    <div class="vf-grain"></div>
+    <div class="vf-corners"><i></i></div>
+    <svg id="overlaySvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <canvas id="cropCanvas"></canvas>
+
+    <!-- Status Pill -->
+    <div id="stageStatus" class="stage-status"></div>
+
+    <!-- Crop toolbar -->
+    <div id="cropBar" class="crop-bar">
+      <span>Glisse pour entourer <strong>un seul objet</strong></span>
+      <div style="display:flex;gap:6px;">
+        <button id="btnCropCancel" type="button" style="min-height:34px;font-size:12px;">Annuler</button>
+        <button id="btnCropAnalyze" class="primary" type="button" style="min-height:34px;font-size:12px;">Analyser</button>
+      </div>
+    </div>
+
+    <!-- Right floating controls -->
+    <div class="vf-rail">
+      <button id="btnRailCam" class="icon-btn" type="button" title="Caméra en direct">🎥</button>
+      <button id="btnRailPhoto" class="icon-btn" type="button" title="Photo native mobile">📷</button>
+      <button id="btnRailGallery" class="icon-btn" type="button" title="Importer une photo">🖼️</button>
+      <button id="btnRailVideo" class="icon-btn" type="button" title="Tester avec une vidéo locale">🎞️</button>
+    </div>
+
+    <!-- Left stage quick controls -->
+    <div id="vfLeftTools" class="vf-left-tools" style="display:none;">
+      <button id="btnToolZone" type="button">✂ Zone</button>
+      <button id="btnToolZoom" type="button">1×</button>
+      <button id="btnToolTorch" type="button" style="display:none;">🔦</button>
+      <button id="btnToolFlip" type="button" style="display:none;">🔄</button>
+      <button id="btnToolClear" type="button">✕</button>
+    </div>
+
+    <!-- Live stability meter -->
+    <div id="stabBar" class="stab-bar"><div id="stabFill" class="stab-fill"></div></div>
+
+    <!-- Idle screen when no media active -->
+    <section id="idleScreen" class="idle-screen">
+      <img class="idle-logo" src="./icon-192.png" alt="ChineLens" id="idleLogoImg" />
+      <div>
+        <h1 class="idle-title">Viseur d'estimation réel</h1>
+        <p class="idle-sub">Zéro simulation, zéro faux prix. Identifie tes objets & cartes Pokémon via Gemini, croise avec Cardmarket (TCGdex) et Open Library.</p>
+      </div>
+
+      <div id="idleKeyBanner" class="key-banner" style="display:none;">
+        <span>Ajoute ta clé API Gemini gratuite pour activer la vision IA.</span>
+        <button id="btnIdleSetupKey" class="primary" type="button" style="min-height:34px;font-size:12px;flex:0 0 auto;">Configurer</button>
+      </div>
+
+      <div class="idle-actions">
+        <button id="btnIdleLive" class="primary span-2" type="button">🎥 Lancer la caméra en direct</button>
+        <button id="btnIdlePhoto" type="button">📷 Photo HD</button>
+        <button id="btnIdleGallery" type="button">🖼️ Galerie</button>
+      </div>
+
+      <form id="manualSearchForm" class="manual-box">
+        <input id="manualSearchInput" type="search" placeholder="Ex : Arceus VSTAR 123/172 ou ISBN" autocomplete="off" />
+        <button type="submit" style="flex:0 0 auto;">Chercher</button>
+      </form>
+      <p class="hint" style="max-width:340px;">La recherche directe Cardmarket / Open Library fonctionne même sans clé IA.</p>
+    </section>
+  </main>
+
+  <!-- RESULT SHEET -->
+  <section id="resultSheet" class="result-sheet">
+    <div id="sheetHead" class="sheet-head">
+      <div class="sheet-meta">
+        <div id="sheetKicker" class="sheet-kicker"></div>
+        <div id="sheetTitle" class="sheet-title">—</div>
+      </div>
+      <div class="sheet-head-right">
+        <span id="verdictPill" class="verdict-pill" style="display:none;"></span>
+        <button id="btnSheetExpand" class="icon-btn" type="button" style="width:34px;min-width:34px;height:34px;" title="Agrandir / réduire">⌃</button>
+      </div>
+    </div>
+
+    <div class="sheet-tabs">
+      <button class="tab-btn active" data-tab="marche" type="button">Marché</button>
+      <button class="tab-btn" data-tab="nego" type="button">Négo &amp; Marge</button>
+      <button class="tab-btn" data-tab="verif" type="button">Vérif &amp; Chat</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- TAB MARCHE -->
+      <div id="tab-marche" class="tab-pane active">
+        <div class="price-grid tabular">
+          <div>
+            <div class="price-lbl">Bas</div>
+            <div id="priceLow" class="price-val">—</div>
+          </div>
+          <div>
+            <div id="priceMidLbl" class="price-lbl">Médiane</div>
+            <div id="priceMid" class="price-val mid">—</div>
+          </div>
+          <div>
+            <div class="price-lbl">Haut</div>
+            <div id="priceHigh" class="price-val">—</div>
+          </div>
+        </div>
+        <p id="priceNote" class="note-line"></p>
+
+        <div id="tcgCompareBox" class="tcg-compare" style="display:none;">
+          <img id="tcgOfficialImg" alt="Visuel officiel de référence" />
+          <div id="tcgOfficialInfo" class="tcg-compare-info"></div>
+        </div>
+
+        <div class="query-row">
+          <input id="marketQueryInput" type="search" placeholder="Requête marché…" autocomplete="off" />
+          <button id="btnCopyQuery" type="button" title="Copier la requête">Copier</button>
+          <button id="btnSaveLootQuick" class="emerald" type="button">Garder</button>
+        </div>
+
+        <div id="marketLinksGrid" class="links-grid"></div>
+        <div id="sourcesList" class="sources-list"></div>
+      </div>
+
+      <!-- TAB NEGO -->
+      <div id="tab-nego" class="tab-pane">
+        <div class="form-grid">
+          <div class="field">
+            <label for="negoAsk">Prix vendeur (€)</label>
+            <input id="negoAsk" class="tabular" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Ex : 10" />
+          </div>
+          <div class="field">
+            <label for="negoPlatform">Revente sur</label>
+            <select id="negoPlatform">
+              <option value="vinted">Vinted (0 % vendeur)</option>
+              <option value="lbc">Leboncoin (0 % vendeur)</option>
+              <option value="cm">Cardmarket (~5 %)</option>
+              <option value="ebay">eBay (~8 % + 0,35 €)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="negoFees">Frais annexes / port (€)</label>
+            <input id="negoFees" class="tabular" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="negoTargetResale">Prix revente visé (€)</label>
+            <input id="negoTargetResale" class="tabular" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Auto" />
+          </div>
+        </div>
+
+        <div class="nego-summary tabular">
+          <div>
+            <div class="nego-stat-lbl">Marge nette estimée</div>
+            <div id="negoNetVal" class="nego-stat-val">—</div>
+          </div>
+          <div>
+            <div class="nego-stat-lbl">Offre max conseillée (-30 %)</div>
+            <div id="negoMaxOffer" class="nego-stat-val">—</div>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <span id="negoDetails" class="hint">Saisis un prix vendeur pour calculer ta marge.</span>
+          <button id="btnSaveLootNego" class="emerald" type="button" style="flex:0 0 auto;">Garder au butin</button>
+        </div>
+      </div>
+
+      <!-- TAB VERIF & CHAT -->
+      <div id="tab-verif" class="tab-pane">
+        <p class="section-title" style="margin-bottom:6px;">Points de vérification &amp; anti-sosie</p>
+        <div id="checkList" class="check-list"></div>
+
+        <p class="section-title" style="margin-bottom:6px;">Question sur l'objet scanné</p>
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="Ex : C'est une vraie ? Holo ?" autocomplete="off" />
+          <button id="btnVoiceChat" class="icon-btn" type="button" title="Dicter" style="width:42px;min-width:42px;height:42px;">🎤</button>
+          <button class="primary" type="submit" style="flex:0 0 auto;">Envoyer</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM DOCK -->
+  <footer class="dock">
+    <button id="btnOpenLoot" class="dock-btn" type="button">
+      <span class="circle">🧺</span>
+      <span>Butin</span>
+      <span id="lootBadge" class="badge-count" style="display:none;">0</span>
+    </button>
+
+    <button id="btnShutter" class="shutter" type="button" title="Analyser / Capturer"></button>
+
+    <div class="mode-stack">
+      <button id="modeLive" type="button">LIVE</button>
+      <button id="modeTap" class="active" type="button">TAP</button>
+      <button id="modeBurst" type="button">RAFALE</button>
+    </div>
+  </footer>
+
+  <!-- MODAL : SETTINGS -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Réglages">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Réglages</h2>
+        <button class="icon-btn modal-close" type="button" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <p class="section-title">Clé API Gemini (stockée sur ce téléphone)</p>
+          <div class="field">
+            <label for="cfgApiKey">Clé API Google AI Studio</label>
+            <input id="cfgApiKey" type="password" placeholder="AIza…" autocomplete="off" />
+          </div>
+          <div class="row-between">
+            <button id="btnToggleKeyVis" type="button" style="min-height:38px;font-size:12px;">Afficher</button>
+            <button id="btnTestKey" class="primary" type="button" style="min-height:38px;font-size:12px;">Tester ma clé</button>
+          </div>
+          <p id="keyTestResult" class="hint">Obtiens une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>. Ne partage jamais cette clé.</p>
+        </div>
+
+        <div class="section-box">
+          <p class="section-title">Modèle &amp; analyse</p>
+          <div class="field">
+            <label for="cfgModel">Modèle Gemini (déc. 2026)</label>
+            <select id="cfgModel">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommandé · Gratuit · Rapide)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Haute précision · Gratuit)</option>
+              <option value="custom">Modèle personnalisé…</option>
+            </select>
+          </div>
+          <div class="field" id="cfgCustomModelWrap" style="display:none;">
+            <label for="cfgCustomModel">Nom exact du modèle</label>
+            <input id="cfgCustomModel" type="text" placeholder="Ex : gemini-3.6-flash" />
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfgMaxDim">Résolution d'envoi</label>
+              <select id="cfgMaxDim">
+                <option value="1024">1024 px (Rapide)</option>
+                <option value="1280" selected>1280 px (Équilibré)</option>
+                <option value="1600">1600 px (Micro-textes)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgLiveCooldown">Pause mode LIVE (s)</label>
+              <select id="cfgLiveCooldown">
+                <option value="3000">3 s</option>
+                <option value="4500" selected>4,5 s (Sûr)</option>
+                <option value="7000">7 s (Éco quota)</option>
+                <option value="10000">10 s</option>
+              </select>
+            </div>
+          </div>
+          <label class="toggle-row">
+            <span>Grounding Google Search (facturation activée uniquement)</span>
+            <input id="cfgGrounding" type="checkbox" />
+          </label>
+          <p class="hint">Désactivé par défaut : non inclus dans le Free Tier Google AI Studio. Si activé sans facturation, ChineLens retombe automatiquement sur l'analyse standard.</p>
+        </div>
+
+        <div class="section-box">
+          <p class="section-title">Application mobile</p>
+          <button id="btnInstallSettings" class="emerald" type="button">📲 Installer l'icône sur l'écran d'accueil</button>
+          <p class="hint">Sur Android Chrome : menu ⋮ → <strong>Installer l'application</strong> (disponible dès que ChineLens est ouvert en HTTPS).</p>
+        </div>
+
+        <button id="btnSaveSettings" class="primary" type="button">Enregistrer les réglages</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : LOOT -->
+  <div id="lootModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Mon butin">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Mon butin</h2>
+        <button class="icon-btn modal-close" type="button" data-close="lootModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="loot-stats tabular">
+          <div class="loot-stat">
+            <div class="price-lbl">Pièces</div>
+            <div id="lootCount" class="price-val">0</div>
+          </div>
+          <div class="loot-stat">
+            <div class="price-lbl">Dépensé</div>
+            <div id="lootSpent" class="price-val">0 €</div>
+          </div>
+          <div class="loot-stat">
+            <div class="price-lbl">Valeur est.</div>
+            <div id="lootValue" class="price-val" style="color:var(--emerald);">0 €</div>
+          </div>
+        </div>
+        <div class="row-between">
+          <button id="btnExportCsv" type="button" style="flex:1;">Export CSV</button>
+          <button id="btnExportJson" type="button" style="flex:1;">Export JSON</button>
+          <button id="btnClearLoot" class="danger" type="button">Vider</button>
+        </div>
+        <div id="lootList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : DIAGNOSTIC -->
+  <div id="diagModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Diagnostic">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Diagnostic système</h2>
+        <button class="icon-btn modal-close" type="button" data-close="diagModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <div id="diagGrid" class="diag-kv"></div>
+        </div>
+        <div class="section-box">
+          <p class="section-title">Dernier message / erreur</p>
+          <p id="diagLastErr" class="hint" style="font-family:var(--mono);word-break:break-word;">Aucune erreur enregistrée.</p>
+        </div>
+        <div class="row-between">
+          <button id="btnDiagRefresh" type="button" style="flex:1;">Actualiser</button>
+          <button id="btnDownloadHtml" class="primary" type="button" style="flex:1;">Exporter index.html</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. SAFE STORAGE (works even under content:// / file://)
+     ========================================================= */
+  const memStore = new Map();
+  const safeStorage = {
+    ok: (() => {
+      try {
+        const k = '__cl_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })(),
+    get(key, fallback = null) {
+      try {
+        if (this.ok) {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        }
+      } catch (e) {}
+      return memStore.has(key) ? memStore.get(key) : fallback;
+    },
+    set(key, val) {
+      try {
+        if (this.ok) {
+          localStorage.setItem(key, val);
+          return true;
+        }
+      } catch (e) {}
+      memStore.set(key, String(val));
+      return false;
+    },
+    remove(key) {
+      try {
+        if (this.ok) localStorage.removeItem(key);
+      } catch (e) {}
+      memStore.delete(key);
+    },
+    approxBytes() {
+      try {
+        if (!this.ok) return 0;
+        let total = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || '';
+          total += (k.length + (localStorage.getItem(k) || '').length) * 2;
+        }
+        return total;
+      } catch (e) {
+        return 0;
+      }
+    }
+  };
+
+  /* =========================================================
+     2. CONFIG & STATE
+     ========================================================= */
+  const LS_CFG = 'chinelens_v4_cfg';
+  const LS_LOOT = 'chinelens_v4_loot';
+
+  const DEFAULT_CFG = {
+    apiKey: '',
+    model: 'gemini-3.5-flash-lite',
+    customModel: '',
+    maxDim: 1280,
+    liveCooldown: 4500,
+    useGrounding: false,
+    speech: false
+  };
+
+  function loadCfg() {
+    try {
+      const parsed = JSON.parse(safeStorage.get(LS_CFG, '{}'));
+      const cfg = Object.assign({}, DEFAULT_CFG, parsed || {});
+      // Migre automatiquement tout ancien modèle déprécié/coupé
+      if (['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-flash'].includes(cfg.model)) {
+        cfg.model = 'gemini-3.5-flash-lite';
+      }
+      return cfg;
+    } catch (e) {
+      return Object.assign({}, DEFAULT_CFG);
+    }
+  }
+
+  function loadLoot() {
+    try {
+      const arr = JSON.parse(safeStorage.get(LS_LOOT, '[]'));
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const state = {
+    cfg: loadCfg(),
+    loot: loadLoot(),
+    mode: 'tap', // 'live' | 'tap' | 'burst'
+    sourceType: 'none', // 'none' | 'camera' | 'image' | 'video'
+    stream: null,
+    facingMode: 'environment',
+    torchOn: false,
+    hasTorch: false,
+    hasMultipleCams: false,
+    busy: false,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    cropMode: false,
+    cropRect: null, // in canvas CSS px
+    cropBaseImgDataUrl: null,
+    currentResult: null,
+    lastImageB64: null,
+    lastImageMime: 'image/jpeg',
+    lastThumbDataUrl: '',
+    lastBoxNormalized: null, // [ymin, xmin, ymax, xmax] 0..1000 on current displayed image
+    chatHistory: [],
+    burstQueue: [],
+    burstProcessing: false,
+    liveTimer: null,
+    prevFrameLuma: null,
+    lastScanLuma: null,
+    stableSince: 0,
+    lastScanAt: 0,
+    lastError: '',
+    swStatus: 'non vérifié',
+    installPromptEvent: null,
+    objectUrl: null,
+    sheetState: 'peek' // 'collapsed' | 'peek' | 'full'
+  };
+
+  /* =========================================================
+     3. DOM HELPERS
+     ========================================================= */
+  const $ = (id) => document.getElementById(id);
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const u = url.trim();
+    if (/^(https?:\/\/|data:image\/|blob:)/i.test(u)) return u;
+    return '';
+  }
+
+  function fmtPrice(v, currency = 'EUR') {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return '—';
+    const sym = currency === 'USD' ? '$' : '€';
+    const txt = v < 100 ? v.toFixed(2).replace('.', ',') : Math.round(v).toString();
+    return currency === 'USD' ? `${sym}${txt}` : `${txt} ${sym}`;
+  }
+
+  let toastTimer = null;
+  function toast(msg, ms = 2800) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function setStatus(msg, kind = '') {
+    const el = $('stageStatus');
+    const dot = $('statusDot');
+    if (!msg) {
+      el.classList.remove('show', 'busy', 'err', 'ok');
+    } else {
+      el.textContent = msg;
+      el.className = 'stage-status show ' + kind;
+    }
+    dot.className = 'status-dot ' + (kind === 'busy' ? 'busy' : kind === 'err' ? 'err' : (state.sourceType === 'camera' || kind === 'ok') ? 'live' : '');
+  }
+
+  function logErr(errMsg) {
+    const stamp = new Date().toLocaleTimeString('fr-FR');
+    state.lastError = `[${stamp}] ${errMsg}`;
+  }
+
+  function activeModel() {
+    if (state.cfg.model === 'custom') {
+      const m = (state.cfg.customModel || '').trim();
+      return m || 'gemini-3.5-flash-lite';
+    }
+    return state.cfg.model || 'gemini-3.5-flash-lite';
+  }
+
+  function saveCfg() {
+    safeStorage.set(LS_CFG, JSON.stringify(state.cfg));
+    updateTopBadges();
+  }
+
+  function saveLoot() {
+    safeStorage.set(LS_LOOT, JSON.stringify(state.loot));
+    updateLootBadge();
+  }
+
+  function updateTopBadges() {
+    const kb = $('btnKeyBadge');
+    const hasKey = !!(state.cfg.apiKey && state.cfg.apiKey.trim().length > 10);
+    if (hasKey) {
+      kb.textContent = activeModel().replace('gemini-', 'G');
+      kb.className = 'chip-btn ok';
+    } else {
+      kb.textContent = 'Clé IA ?';
+      kb.className = 'chip-btn warn';
+    }
+    $('idleKeyBanner').style.display = hasKey ? 'none' : 'flex';
+    $('btnSpeechToggle').textContent = state.cfg.speech ? '🔊' : '🔇';
+    $('btnSpeechToggle').classList.toggle('active', !!state.cfg.speech);
+  }
+
+  function updateLootBadge() {
+    const b = $('lootBadge');
+    const n = state.loot.length;
+    b.textContent = String(n);
+    b.style.display = n > 0 ? 'inline-flex' : 'none';
+  }
+
+  function speakText(text) {
+    if (!state.cfg.speech || !('speechSynthesis' in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'fr-FR';
+      u.rate = 1.05;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const fr = voices.find((v) => /^fr/i.test(v.lang));
+      if (fr) u.voice = fr;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     4. MODAL HANDLING
+     ========================================================= */
+  function openModal(id) {
+    const el = $(id);
+    if (el) el.classList.add('open');
+    if (id === 'settingsModal') syncSettingsUi();
+    if (id === 'lootModal') renderLoot();
+    if (id === 'diagModal') renderDiag();
+  }
+  function closeModal(id) {
+    const el = $(id);
+    if (el) el.classList.remove('open');
+  }
+  document.querySelectorAll('.modal-close').forEach((btn) => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach((bd) => bd.classList.remove('open'));
+    }
+  });
+
+  /* =========================================================
+     5. MEDIA MANAGEMENT (Camera, Photo, Gallery, Local Video)
+     ========================================================= */
+  function revokeObjectUrl() {
+    if (state.objectUrl) {
+      try { URL.revokeObjectURL(state.objectUrl); } catch (e) {}
+      state.objectUrl = null;
+    }
+  }
+
+  function stopCameraTracks() {
+    if (state.stream) {
+      state.stream.getTracks().forEach((t) => {
+        try { t.stop(); } catch (e) {}
+      });
+      state.stream = null;
+    }
+    state.torchOn = false;
+    state.hasTorch = false;
+    const vid = $('liveVideo');
+    vid.srcObject = null;
+  }
+
+  function stopLiveLoop() {
+    if (state.liveTimer) {
+      clearInterval(state.liveTimer);
+      state.liveTimer = null;
+    }
+    state.prevFrameLuma = null;
+    state.stableSince = 0;
+    $('stabBar').classList.remove('show');
+    $('stabFill').style.width = '0%';
+    $('btnShutter').classList.remove('live-on');
+  }
+
+  function resetZoomPan() {
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    applyTransform();
+    $('btnToolZoom').textContent = '1×';
+  }
+
+  function applyTransform() {
+    $('mediaWrap').style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    drawOverlayBox();
+  }
+
+  function clearStage() {
+    stopLiveLoop();
+    stopCameraTracks();
+    exitCropMode(false);
+    revokeObjectUrl();
+    const vid = $('liveVideo');
+    const img = $('stillImg');
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.style.display = 'none';
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    state.sourceType = 'none';
+    state.lastBoxNormalized = null;
+    state.cropBaseImgDataUrl = null;
+    resetZoomPan();
+    clearOverlay();
+    $('vfLeftTools').style.display = 'none';
+    $('idleScreen').style.display = 'flex';
+    $('resultSheet').classList.remove('show');
+    setStatus('');
+  }
+
+  async function detectCameras() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter((d) => d.kind === 'videoinput');
+      state.hasMultipleCams = cams.length > 1;
+      return cams;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function startCamera(facing = state.facingMode) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const msg = window.isSecureContext
+        ? 'API caméra non supportée par ce navigateur.'
+        : 'Caméra directe bloquée hors HTTPS (ouvre ChineLens via ton lien https://).';
+      logErr(msg);
+      toast(msg, 4200);
+      setStatus(msg, 'err');
+      openModal('diagModal');
+      return;
+    }
+
+    stopLiveLoop();
+    stopCameraTracks();
+    exitCropMode(false);
+    revokeObjectUrl();
+    setStatus('Ouverture caméra…', 'busy');
+
+    const constraintsList = [
+      { video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+      { video: { facingMode: { ideal: facing } }, audio: false },
+      { video: { facingMode: facing }, audio: false },
+      { video: true, audio: false }
+    ];
+
+    let stream = null;
+    let lastErr = null;
+    for (const c of constraintsList) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(c);
+        if (stream) break;
+      } catch (e) {
+        lastErr = e;
+        if (e && (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError')) break;
+      }
+    }
+
+    if (!stream) {
+      const reason = lastErr ? `${lastErr.name}: ${lastErr.message}` : 'Caméra introuvable';
+      logErr('getUserMedia échoué — ' + reason);
+      const userMsg = (lastErr && lastErr.name === 'NotAllowedError')
+        ? 'Permission caméra refusée. Autorise-la dans Chrome / paramètres.'
+        : 'Impossible d\'ouvrir la caméra directe. Utilise Photo HD ou vérifie le Diagnostic.';
+      setStatus(userMsg, 'err');
+      toast(userMsg, 4500);
+      return;
+    }
+
+    state.stream = stream;
+    state.facingMode = facing;
+    const vid = $('liveVideo');
+    const img = $('stillImg');
+    img.style.display = 'none';
+    vid.style.display = 'block';
+    vid.srcObject = stream;
+    try { await vid.play(); } catch (e) {}
+
+    // Inspect torch & capabilities
+    const track = stream.getVideoTracks()[0];
+    state.hasTorch = false;
+    if (track && typeof track.getCapabilities === 'function') {
+      try {
+        const caps = track.getCapabilities();
+        state.hasTorch = !!caps.torch;
+      } catch (e) {}
+    }
+    await detectCameras();
+
+    state.sourceType = 'camera';
+    state.lastBoxNormalized = null;
+    resetZoomPan();
+    clearOverlay();
+    $('idleScreen').style.display = 'none';
+    $('vfLeftTools').style.display = 'flex';
+    $('btnToolTorch').style.display = state.hasTorch ? 'inline-flex' : 'none';
+    $('btnToolFlip').style.display = state.hasMultipleCams ? 'inline-flex' : 'none';
+    setStatus(state.mode === 'live' ? 'Mode LIVE prêt — stabilise un objet' : 'Caméra prête — appuie sur le déclencheur', 'ok');
+
+    if (state.mode === 'live') startLiveLoop();
+  }
+
+  function loadImageFile(file) {
+    if (!file) return;
+    stopLiveLoop();
+    stopCameraTracks();
+    exitCropMode(false);
+    revokeObjectUrl();
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      showStillImage(dataUrl, true);
+    };
+    reader.onerror = () => {
+      toast('Lecture image impossible.');
+      logErr('FileReader error on image');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function showStillImage(dataUrl, autoAnalyze = false) {
+    const vid = $('liveVideo');
+    const img = $('stillImg');
+    vid.pause();
+    vid.style.display = 'none';
+    img.style.display = 'block';
+    img.onload = () => {
+      state.sourceType = 'image';
+      state.cropBaseImgDataUrl = dataUrl;
+      state.lastBoxNormalized = null;
+      resetZoomPan();
+      clearOverlay();
+      $('idleScreen').style.display = 'none';
+      $('vfLeftTools').style.display = 'flex';
+      $('btnToolTorch').style.display = 'none';
+      $('btnToolFlip').style.display = 'none';
+      setStatus('Photo chargée', 'ok');
+      if (autoAnalyze) {
+        if (state.cfg.apiKey && state.cfg.apiKey.trim().length > 10) {
+          analyzeCurrentView();
+        } else {
+          setStatus('Ajoute ta clé Gemini (⚙️) pour analyser cette photo', 'err');
+          toast('Clé API Gemini manquante — appuie sur ⚙️', 3800);
+        }
+      }
+    };
+    img.onerror = () => {
+      toast('Format image non supporté.');
+      logErr('Image decode error');
+    };
+    img.src = dataUrl;
+  }
+
+  function loadVideoFile(file) {
+    if (!file) return;
+    stopLiveLoop();
+    stopCameraTracks();
+    exitCropMode(false);
+    revokeObjectUrl();
+
+    const url = URL.createObjectURL(file);
+    state.objectUrl = url;
+    const vid = $('liveVideo');
+    const img = $('stillImg');
+    img.style.display = 'none';
+    vid.style.display = 'block';
+    vid.loop = true;
+    vid.muted = true;
+    vid.src = url;
+    vid.onloadedmetadata = async () => {
+      try { await vid.play(); } catch (e) {}
+      state.sourceType = 'video';
+      state.lastBoxNormalized = null;
+      resetZoomPan();
+      clearOverlay();
+      $('idleScreen').style.display = 'none';
+      $('vfLeftTools').style.display = 'flex';
+      $('btnToolTorch').style.display = 'none';
+      $('btnToolFlip').style.display = 'none';
+      setStatus('Vidéo locale chargée — appuie pour analyser', 'ok');
+      if (state.mode === 'live') startLiveLoop();
+    };
+    vid.onerror = () => {
+      toast('Impossible de lire cette vidéo.');
+      logErr('Local video decode error');
+    };
+  }
+
+  /* =========================================================
+     6. EXACT CONTAIN-RECT GEOMETRY & OVERLAY SVG
+     ========================================================= */
+  function getActiveMediaEl() {
+    if (state.sourceType === 'image') return $('stillImg');
+    if (state.sourceType === 'camera' || state.sourceType === 'video') return $('liveVideo');
+    return null;
+  }
+
+  function getMediaNaturalSize(el) {
+    if (!el) return { w: 0, h: 0 };
+    if (el.tagName === 'VIDEO') return { w: el.videoWidth || 0, h: el.videoHeight || 0 };
+    return { w: el.naturalWidth || 0, h: el.naturalHeight || 0 };
+  }
+
+  // Computes displayed rectangle of object-fit:contain media inside #vfStage (in stage CSS pixels)
+  function getDisplayedRect() {
+    const stage = $('vfStage');
+    const el = getActiveMediaEl();
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    const nat = getMediaNaturalSize(el);
+    if (!el || !sw || !sh || !nat.w || !nat.h) return null;
+
+    const scaleContain = Math.min(sw / nat.w, sh / nat.h);
+    const rw = nat.w * scaleContain;
+    const rh = nat.h * scaleContain;
+    const rx = (sw - rw) / 2;
+    const ry = (sh - rh) / 2;
+
+    // Apply zoom/pan transform (origin: center of stage)
+    const cx = sw / 2;
+    const cy = sh / 2;
+    const x1 = cx + (rx - cx) * state.zoom + state.panX;
+    const y1 = cy + (ry - cy) * state.zoom + state.panY;
+    return {
+      x: x1,
+      y: y1,
+      w: rw * state.zoom,
+      h: rh * state.zoom,
+      natW: nat.w,
+      natH: nat.h,
+      stageW: sw,
+      stageH: sh
+    };
+  }
+
+  function clearOverlay() {
+    $('overlaySvg').innerHTML = '';
+  }
+
+  function drawOverlayBox() {
+    const svg = $('overlaySvg');
+    const box = state.lastBoxNormalized;
+    const rect = getDisplayedRect();
+    if (!box || !Array.isArray(box) || box.length !== 4 || !rect) {
+      svg.innerHTML = '';
+      return;
+    }
+    let [ymin, xmin, ymax, xmax] = box.map(Number);
+    if ([ymin, xmin, ymax, xmax].some((n) => !Number.isFinite(n))) {
+      svg.innerHTML = '';
+      return;
+    }
+    ymin = Math.max(0, Math.min(1000, ymin));
+    xmin = Math.max(0, Math.min(1000, xmin));
+    ymax = Math.max(0, Math.min(1000, ymax));
+    xmax = Math.max(0, Math.min(1000, xmax));
+    if (ymax <= ymin + 10 || xmax <= xmin + 10) {
+      svg.innerHTML = '';
+      return;
+    }
+
+    svg.setAttribute('viewBox', `0 0 ${rect.stageW} ${rect.stageH}`);
+    const x = rect.x + (xmin / 1000) * rect.w;
+    const y = rect.y + (ymin / 1000) * rect.h;
+    const w = ((xmax - xmin) / 1000) * rect.w;
+    const h = ((ymax - ymin) / 1000) * rect.h;
+    const cl = Math.min(22, Math.max(10, Math.min(w, h) * 0.18));
+    const label = state.currentResult ? (state.currentResult.title || '').slice(0, 34) : '';
+
+    const labelY = y > 28 ? y - 8 : y + 18;
+    const labelBgY = labelY - 14;
+    const labelSvg = label
+      ? `<g>
+          <rect x="${x.toFixed(1)}" y="${labelBgY.toFixed(1)}" width="${Math.min(rect.stageW - x - 4, Math.max(88, label.length * 6.8 + 14)).toFixed(1)}" height="19" rx="4" fill="rgba(13,14,17,0.88)" stroke="#d9a441" stroke-width="1"/>
+          <text x="${(x + 7).toFixed(1)}" y="${(labelY).toFixed(1)}" fill="#ebe8df" font-size="11" font-weight="700" font-family="sans-serif">${esc(label)}</text>
+        </g>`
+      : '';
+
+    svg.innerHTML = `
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="rgba(217,164,65,0.06)" stroke="rgba(217,164,65,0.45)" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <path d="M${x},${y+cl} L${x},${y} L${x+cl},${y} M${x+w-cl},${y} L${x+w},${y} L${x+w},${y+cl} M${x},${y+h-cl} L${x},${y+h} L${x+cl},${y+h} M${x+w-cl},${y+h} L${x+w},${y+h} L${x+w},${y+h-cl}" fill="none" stroke="#d9a441" stroke-width="2.6" stroke-linecap="square"/>
+      ${labelSvg}
+    `;
+  }
+
+  window.addEventListener('resize', () => {
+    drawOverlayBox();
+    if (state.cropMode) resizeCropCanvas();
+  });
+
+  /* =========================================================
+     7. CROP / ZONE MODE + TOUCH ZOOM/PAN
+     ========================================================= */
+  let cropDragging = false;
+  let cropStart = null;
+
+  function resizeCropCanvas() {
+    const cv = $('cropCanvas');
+    const stage = $('vfStage');
+    cv.width = stage.clientWidth;
+    cv.height = stage.clientHeight;
+    redrawCropCanvas();
+  }
+
+  function redrawCropCanvas() {
+    const cv = $('cropCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (state.cropRect) {
+      const { x, y, w, h } = state.cropRect;
+      ctx.clearRect(x, y, w, h);
+      ctx.strokeStyle = '#d9a441';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x, y, w, h);
+    }
+  }
+
+  function enterCropMode() {
+    if (state.sourceType === 'none') {
+      toast('Ouvre d\'abord la caméra ou une photo.');
+      return;
+    }
+    // If live video, snapshot current frame first so user draws calmly on frozen frame
+    if (state.sourceType === 'camera' || state.sourceType === 'video') {
+      const snap = captureMediaCanvas(null, 1600);
+      if (!snap) return;
+      const dataUrl = snap.canvas.toDataURL('image/jpeg', 0.9);
+      showStillImage(dataUrl, false);
+      setTimeout(() => activateCropOverlay(), 60);
+    } else {
+      activateCropOverlay();
+    }
+  }
+
+  function activateCropOverlay() {
+    stopLiveLoop();
+    state.cropMode = true;
+    state.cropRect = null;
+    $('cropCanvas').style.display = 'block';
+    $('cropBar').classList.add('show');
+    $('btnToolZone').classList.add('active');
+    resizeCropCanvas();
+  }
+
+  function exitCropMode(restoreNote = true) {
+    state.cropMode = false;
+    state.cropRect = null;
+    $('cropCanvas').style.display = 'none';
+    $('cropBar').classList.remove('show');
+    $('btnToolZone').classList.remove('active');
+    if (restoreNote && state.sourceType !== 'none') {
+      setStatus('Zone annulée', '');
+    }
+  }
+
+  const cropCanvas = $('cropCanvas');
+  function ptInStage(ev) {
+    const r = cropCanvas.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(r.width, ev.clientX - r.left)),
+      y: Math.max(0, Math.min(r.height, ev.clientY - r.top))
+    };
+  }
+  cropCanvas.addEventListener('pointerdown', (e) => {
+    cropDragging = true;
+    cropCanvas.setPointerCapture(e.pointerId);
+    cropStart = ptInStage(e);
+    state.cropRect = { x: cropStart.x, y: cropStart.y, w: 0, h: 0 };
+    redrawCropCanvas();
+  });
+  cropCanvas.addEventListener('pointermove', (e) => {
+    if (!cropDragging || !cropStart) return;
+    const p = ptInStage(e);
+    state.cropRect = {
+      x: Math.min(cropStart.x, p.x),
+      y: Math.min(cropStart.y, p.y),
+      w: Math.abs(p.x - cropStart.x),
+      h: Math.abs(p.y - cropStart.y)
+    };
+    redrawCropCanvas();
+  });
+  cropCanvas.addEventListener('pointerup', () => {
+    cropDragging = false;
+  });
+
+  // Simple drag-to-pan when zoomed > 1x (outside crop mode)
+  let panDragging = false;
+  let panStart = null;
+  $('vfStage').addEventListener('pointerdown', (e) => {
+    if (state.cropMode || state.zoom <= 1 || state.sourceType === 'none') return;
+    if (e.target.closest('button, input, form, .crop-bar, .idle-screen')) return;
+    panDragging = true;
+    panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!panDragging || !panStart) return;
+    const maxPanX = ($('vfStage').clientWidth * (state.zoom - 1)) / 2;
+    const maxPanY = ($('vfStage').clientHeight * (state.zoom - 1)) / 2;
+    state.panX = Math.max(-maxPanX, Math.min(maxPanX, e.clientX - panStart.x));
+    state.panY = Math.max(-maxPanY, Math.min(maxPanY, e.clientY - panStart.y));
+    applyTransform();
+  });
+  window.addEventListener('pointerup', () => { panDragging = false; });
+
+  /* =========================================================
+     8. FRAME CAPTURE & THUMBNAIL
+     ========================================================= */
+  function captureMediaCanvas(cropRectStage = null, maxDim = null) {
+    const el = getActiveMediaEl();
+    const rect = getDisplayedRect();
+    if (!el || !rect) return null;
+
+    let sx = 0, sy = 0, sw = rect.natW, sh = rect.natH;
+    let cropNorm = null;
+
+    if (cropRectStage && cropRectStage.w > 18 && cropRectStage.h > 18) {
+      // Intersect crop rect with displayed media rect
+      const ix1 = Math.max(rect.x, cropRectStage.x);
+      const iy1 = Math.max(rect.y, cropRectStage.y);
+      const ix2 = Math.min(rect.x + rect.w, cropRectStage.x + cropRectStage.w);
+      const iy2 = Math.min(rect.y + rect.h, cropRectStage.y + cropRectStage.h);
+      if (ix2 - ix1 > 16 && iy2 - iy1 > 16) {
+        const rx1 = (ix1 - rect.x) / rect.w;
+        const ry1 = (iy1 - rect.y) / rect.h;
+        const rx2 = (ix2 - rect.x) / rect.w;
+        const ry2 = (iy2 - rect.y) / rect.h;
+        sx = rx1 * rect.natW;
+        sy = ry1 * rect.natH;
+        sw = (rx2 - rx1) * rect.natW;
+        sh = (ry2 - ry1) * rect.natH;
+        cropNorm = [ry1 * 1000, rx1 * 1000, ry2 * 1000, rx2 * 1000];
+      }
+    }
+
+    const cap = maxDim || parseInt(state.cfg.maxDim, 10) || 1280;
+    const scale = Math.min(1, cap / Math.max(sw, sh));
+    const dw = Math.max(1, Math.round(sw * scale));
+    const dh = Math.max(1, Math.round(sh * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = dw;
+    canvas.height = dh;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(el, sx, sy, sw, sh, 0, 0, dw, dh);
+    return { canvas, cropNorm };
+  }
+
+  function makeThumbDataUrl(canvas) {
+    try {
+      const t = document.createElement('canvas');
+      const m = 160;
+      const s = Math.min(1, m / Math.max(canvas.width, canvas.height));
+      t.width = Math.max(1, Math.round(canvas.width * s));
+      t.height = Math.max(1, Math.round(canvas.height * s));
+      t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+      return t.toDataURL('image/jpeg', 0.72);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* =========================================================
+     9. GEMINI REST API (Dec 2026 compliant — zero deprecated params)
+     ========================================================= */
+  const VISION_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      object_found: { type: 'BOOLEAN' },
+      title: { type: 'STRING' },
+      category: {
+        type: 'STRING',
+        enum: ['tcg_pokemon', 'tcg_autre', 'livre', 'jeu_video', 'montre', 'electronique', 'vetement', 'vinyle', 'jouet', 'objet_vintage', 'autre']
+      },
+      brand: { type: 'STRING' },
+      model_or_set: { type: 'STRING' },
+      card_number: { type: 'STRING' },
+      isbn: { type: 'STRING' },
+      language: { type: 'STRING' },
+      condition_visible: { type: 'STRING' },
+      confidence: { type: 'INTEGER' },
+      search_query: { type: 'STRING' },
+      est_low_eur: { type: 'NUMBER' },
+      est_mid_eur: { type: 'NUMBER' },
+      est_high_eur: { type: 'NUMBER' },
+      price_note: { type: 'STRING' },
+      check_points: {
+        type: 'ARRAY',
+        items: { type: 'STRING' }
+      },
+      box_2d: {
+        type: 'ARRAY',
+        items: { type: 'INTEGER' }
+      }
+    },
+    required: ['object_found', 'title', 'category', 'confidence', 'search_query']
+  };
+
+  function buildVisionPrompt() {
+    return [
+      'Tu es un expert en brocante, vide-greniers, électronique, montres, jeux vidéo, livres et cartes à collectionner (TCG Pokémon, Yu-Gi-Oh, Magic, One Piece).',
+      'Analyse STRICTEMENT cette image. Ne devine rien d\'absurde : si c\'est une carte Pokémon, lis EXACTEMENT le nom, les PV, le type (V, VSTAR, VMAX, ex, holo, reverse), le numéro de carte (ex: 123/172 ou SWSH204), l\'extension si identifiable et la langue (en, fr, jp, es...).',
+      'Règles strictes :',
+      '- Si plusieurs objets sont visibles, cible celui le plus au centre ou le plus net et retourne sa boîte englobante `box_2d`: [ymin, xmin, ymax, xmax] entiers entre 0 et 1000.',
+      '- Pour `category`, choisis précisément dans la liste enum.',
+      '- Pour `search_query`, donne une requête courte et exacte pour chercher sur Cardmarket / eBay / Leboncoin / Vinted (ex: "Arceus VSTAR 123/172" ou "Nintendo DSi blanche").',
+      '- Pour `est_low_eur`, `est_mid_eur`, `est_high_eur` : indique une estimation indicative honnête en euros du marché de l\'occasion européen, ou 0 si impossible à estimer sans référence.',
+      '- Pour `price_note` : précise brièvement ce qui fait varier la cote (état, holo, boîte, fausse carte fréquente).',
+      '- Pour `check_points` : donne 3 à 5 vérifications concrètes anti-sosie ou anti-contrefaçon (ex: texture holo, poids, numéro de série, code-barres, dos de carte).',
+      '- Pour `isbn` : renseigne-le uniquement s\'il est lisible sur un livre/BD/manga.',
+      '- Réponds UNIQUEMENT en JSON valide correspondant au schéma, en français.'
+    ].join('\n');
+  }
+
+  function extractGeminiText(data) {
+    const cand = data && data.candidates && data.candidates[0];
+    if (!cand) {
+      const blk = data && data.promptFeedback && data.promptFeedback.blockReason;
+      throw new Error(blk ? `Contenu bloqué (${blk}).` : 'Réponse vide du modèle Gemini.');
+    }
+    const parts = (cand.content && cand.content.parts) || [];
+    // Ignore les éventuels blocs internes `thought: true` (Gemini 3.x)
+    const textParts = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text);
+    const out = textParts.join('\n').trim();
+    if (!out) throw new Error('Le modèle n\'a renvoyé aucun texte exploitable.');
+    return out;
+  }
+
+  function extractGroundingSources(data) {
+    const cand = data && data.candidates && data.candidates[0];
+    const chunks = (cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
+    const seen = new Set();
+    const out = [];
+    for (const ch of chunks) {
+      const w = ch && ch.web;
+      if (w && w.uri && !seen.has(w.uri) && /^https?:\/\//i.test(w.uri)) {
+        seen.add(w.uri);
+        out.push({ title: w.title || new URL(w.uri).hostname, uri: w.uri });
+      }
+    }
+    return out.slice(0, 6);
+  }
+
+  function parseLooseJson(raw) {
+    if (!raw || typeof raw !== 'string') throw new Error('JSON vide');
+    try { return JSON.parse(raw); } catch (e) {}
+    const stripped = raw.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+    try { return JSON.parse(stripped); } catch (e) {}
+    const start = stripped.indexOf('{');
+    const end = stripped.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(stripped.slice(start, end + 1));
+    }
+    throw new Error('Impossible de lire la réponse JSON du modèle.');
+  }
+
+  function translateHttpErr(status, rawText) {
+    let detail = '';
+    try {
+      const j = JSON.parse(rawText);
+      detail = (j.error && j.error.message) ? j.error.message : '';
+    } catch (e) {
+      detail = (rawText || '').slice(0, 140);
+    }
+    if (status === 400) return `Requête invalide (400). ${detail}`;
+    if (status === 401 || status === 403) return `Clé API refusée ou non autorisée (${status}). ${detail}`;
+    if (status === 404) return `Modèle introuvable (404). Change de modèle dans Réglages (gemini-3.5-flash-lite).`;
+    if (status === 429) return `Quota temporairement atteint (429). Patiente 15–30 s et réessaie.`;
+    if (status === 503) return `Service Gemini temporairement surchargé (503). Réessaie.`;
+    return `Erreur API HTTP ${status}. ${detail}`;
+  }
+
+  async function fetchGemini(model, apiKey, bodyObj, timeoutMs = 28000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(bodyObj),
+        signal: ctrl.signal
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        const err = new Error(translateHttpErr(res.status, text));
+        err.status = res.status;
+        err.raw = text;
+        throw err;
+      }
+      return JSON.parse(text);
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('Délai dépassé — vérifie ta connexion 4G/5G.');
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function buildGenerationConfig(model, jsonMode, useGrounding) {
+    const cfg = { maxOutputTokens: 2048 };
+    if (jsonMode && !useGrounding) {
+      cfg.responseMimeType = 'application/json';
+      cfg.responseSchema = VISION_SCHEMA;
+    }
+    if (/gemini-3/i.test(model)) {
+      cfg.thinkingConfig = {
+        thinkingLevel: /flash-lite/i.test(model) ? 'MINIMAL' : 'LOW'
+      };
+    }
+    return cfg;
+  }
+
+  async function callGeminiVision(base64Jpeg, mimeType = 'image/jpeg') {
+    const apiKey = (state.cfg.apiKey || '').trim();
+    if (!apiKey) throw new Error('Clé API Gemini manquante. Ouvre Réglages (⚙️) pour la renseigner.');
+    const model = activeModel();
+    let useGrounding = !!state.cfg.useGrounding;
+    let prompt = buildVisionPrompt();
+    if (useGrounding) {
+      prompt += '\nUtilise la recherche web pour affiner la fourchette en euros, puis réponds uniquement par un objet JSON contenant les clés: object_found, title, category, brand, model_or_set, card_number, isbn, language, condition_visible, confidence, search_query, est_low_eur, est_mid_eur, est_high_eur, price_note, check_points, box_2d.';
+    }
+
+    const makeBody = (withGrounding, withThinking) => {
+      const gen = buildGenerationConfig(model, true, withGrounding);
+      if (!withThinking) delete gen.thinkingConfig;
+      const body = {
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Jpeg } }
+          ]
+        }],
+        generationConfig: gen
+      };
+      if (withGrounding) body.tools = [{ google_search: {} }];
+      return body;
+    };
+
+    let data = null;
+    let groundingFallbackNotice = '';
+    try {
+      data = await fetchGemini(model, apiKey, makeBody(useGrounding, true), 30000);
+    } catch (e) {
+      // Retry 1: if grounding fails on Free Tier
+      if (useGrounding && (e.status === 400 || e.status === 403 || e.status === 404)) {
+        useGrounding = false;
+        groundingFallbackNotice = 'Grounding indisponible sur ce palier API : analyse standard effectuée.';
+        try {
+          data = await fetchGemini(model, apiKey, makeBody(false, true), 30000);
+        } catch (e2) {
+          if (e2.status === 400 && /thinking/i.test(e2.raw || '')) {
+            data = await fetchGemini(model, apiKey, makeBody(false, false), 30000);
+          } else {
+            throw e2;
+          }
+        }
+      } else if (e.status === 400 && /thinking/i.test(e.raw || '')) {
+        data = await fetchGemini(model, apiKey, makeBody(useGrounding, false), 30000);
+      } else {
+        throw e;
+      }
+    }
+
+    const txt = extractGeminiText(data);
+    const parsed = parseLooseJson(txt);
+    const sources = useGrounding ? extractGroundingSources(data) : [];
+    return { parsed, sources, notice: groundingFallbackNotice, usedModel: model };
+  }
+
+  /* =========================================================
+     10. REAL MARKET ENRICHMENT: TCGdex (Cardmarket EUR) & Open Library
+     ========================================================= */
+  async function fetchJsonTimeout(url, ms = 10000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function parseCardNumberInfo(rawNum) {
+    if (!rawNum) return { localIds: [], denom: null };
+    const clean = String(rawNum).trim().toUpperCase();
+    const m = clean.match(/^([A-Z0-9-]+?)\s*\/\s*([A-Z0-9-]+)$/);
+    const left = m ? m[1] : clean.split(/\s+/)[0];
+    const denom = m ? m[2] : null;
+    const ids = [left];
+    if (/^\d+$/.test(left)) {
+      const unpadded = String(parseInt(left, 10));
+      if (!ids.includes(unpadded)) ids.push(unpadded);
+      const pad3 = unpadded.padStart(3, '0');
+      if (!ids.includes(pad3)) ids.push(pad3);
+    }
+    return { localIds: ids, denom };
+  }
+
+  function extractPokemonSearchNames(title) {
+    if (!title) return [];
+    const base = String(title).replace(/\b(pokemon|pokémon|tcg|card|carte|holo|reverse|full art|alt art|gold|secret|rainbow|\d+\/\d+|swsh\d+|svp\d+)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    const list = [];
+    if (base) list.push(base);
+    const firstWord = base.split(' ')[0];
+    if (firstWord && firstWord.length >= 3 && !list.includes(firstWord)) list.push(firstWord);
+    return list;
+  }
+
+  function scoreTcgdexCard(card, denom, wantedSet, wantedName) {
+    let s = 0;
+    const nOff = card.set && card.set.cardCount ? String(card.set.cardCount.official || '') : '';
+    const nTot = card.set && card.set.cardCount ? String(card.set.cardCount.total || '') : '';
+    if (denom) {
+      const d = String(parseInt(denom, 10) || denom);
+      if (nOff === d || nOff === denom) s += 50;
+      else if (nTot === d || nTot === denom) s += 30;
+    }
+    if (wantedSet && card.set && card.set.name) {
+      const ws = wantedSet.toLowerCase();
+      const sn = card.set.name.toLowerCase();
+      if (sn.includes(ws) || ws.includes(sn)) s += 25;
+    }
+    if (wantedName && card.name) {
+      const wn = wantedName.toLowerCase();
+      const cn = card.name.toLowerCase();
+      if (cn === wn) s += 30;
+      else if (cn.includes(wn) || wn.includes(cn)) s += 15;
+    }
+    if (card.pricing && card.pricing.cardmarket) s += 20;
+    if (card.image) s += 5;
+    return s;
+  }
+
+  function extractTcgdexPricing(card) {
+    const p = card && card.pricing;
+    if (!p) return null;
+    const cm = p.cardmarket;
+    if (cm && typeof cm === 'object') {
+      const isHolo = !(cm.avg > 0 || cm.trend > 0 || cm.low > 0) && (cm['avg-holo'] > 0 || cm['trend-holo'] > 0 || cm['low-holo'] > 0);
+      const low = isHolo ? cm['low-holo'] : (cm.low || cm['low-holo']);
+      const mid = isHolo ? (cm['trend-holo'] || cm['avg-holo'] || cm['avg7-holo']) : (cm.trend || cm.avg || cm.avg7 || cm.avg30);
+      const high = isHolo ? (cm['avg30-holo'] || cm['avg-holo'] || cm['trend-holo']) : Math.max(cm.avg30 || 0, cm.avg7 || 0, cm.avg || 0, cm.trend || 0);
+      if (low > 0 || mid > 0 || high > 0) {
+        return {
+          currency: 'EUR',
+          provider: 'Cardmarket (via TCGdex)',
+          variant: isHolo ? 'Holo' : 'Standard',
+          updated: cm.updated ? String(cm.updated).slice(0, 10) : '',
+          low: low || mid || 0,
+          mid: mid || low || high || 0,
+          high: high || mid || low || 0,
+          avg7: isHolo ? cm['avg7-holo'] : cm.avg7,
+          avg30: isHolo ? cm['avg30-holo'] : cm.avg30
+        };
+      }
+    }
+    const tp = p.tcgplayer;
+    if (tp && typeof tp === 'object') {
+      const bucket = tp.holofoil || tp.normal || tp['reverse-holofoil'] || tp['1st-edition-holofoil'];
+      if (bucket && (bucket.marketPrice > 0 || bucket.midPrice > 0)) {
+        return {
+          currency: 'USD',
+          provider: 'TCGplayer (via TCGdex)',
+          variant: tp.holofoil ? 'Holo' : 'Normal',
+          updated: tp.updated ? String(tp.updated).slice(0, 10) : '',
+          low: bucket.lowPrice || bucket.marketPrice || 0,
+          mid: bucket.marketPrice || bucket.midPrice || 0,
+          high: bucket.highPrice || bucket.midPrice || bucket.marketPrice || 0
+        };
+      }
+    }
+    return null;
+  }
+
+  async function lookupPokemonCard(nameRaw, numberRaw, setRaw, langHint) {
+    const names = extractPokemonSearchNames(nameRaw);
+    if (!names.length) return null;
+    const { localIds, denom } = parseCardNumberInfo(numberRaw);
+    const prefLang = /^en/i.test(langHint || '') ? 'en' : 'fr';
+    const langs = prefLang === 'en' ? ['en', 'fr'] : ['fr', 'en'];
+
+    let candidates = [];
+    for (const lang of langs) {
+      if (candidates.length) break;
+      for (const nm of names) {
+        if (localIds.length) {
+          for (const lid of localIds) {
+            const url = `https://api.tcgdex.net/v2/${lang}/cards?name=${encodeURIComponent(nm)}&localId=eq:${encodeURIComponent(lid)}`;
+            const arr = await fetchJsonTimeout(url, 8000);
+            if (Array.isArray(arr) && arr.length) {
+              candidates = arr.slice(0, 6).map((c) => ({ id: c.id, lang }));
+              break;
+            }
+          }
+        }
+        if (candidates.length) break;
+      }
+      // Fallback: search by name only and match localId client-side
+      if (!candidates.length) {
+        const arr = await fetchJsonTimeout(`https://api.tcgdex.net/v2/${lang}/cards?name=${encodeURIComponent(names[names.length - 1])}`, 8000);
+        if (Array.isArray(arr) && arr.length) {
+          let filtered = arr;
+          if (localIds.length) {
+            const exact = arr.filter((c) => localIds.includes(String(c.localId || '').toUpperCase()));
+            if (exact.length) filtered = exact;
+          }
+          candidates = filtered.slice(0, 5).map((c) => ({ id: c.id, lang }));
+        }
+      }
+    }
+
+    if (!candidates.length) return null;
+    const details = await Promise.all(
+      candidates.slice(0, 4).map((c) =>
+        fetchJsonTimeout(`https://api.tcgdex.net/v2/${c.lang}/cards/${encodeURIComponent(c.id)}`, 8000)
+          .then((d) => d ? { card: d, lang: c.lang } : null)
+      )
+    );
+    const valid = details.filter(Boolean);
+    if (!valid.length) return null;
+
+    valid.sort((a, b) =>
+      scoreTcgdexCard(b.card, denom, setRaw, names[0]) - scoreTcgdexCard(a.card, denom, setRaw, names[0])
+    );
+    const best = valid[0].card;
+    const pricing = extractTcgdexPricing(best);
+    return {
+      type: 'tcgdex',
+      id: best.id,
+      name: best.name,
+      localId: best.localId,
+      setName: best.set ? best.set.name : '',
+      officialCount: best.set && best.set.cardCount ? best.set.cardCount.official : '',
+      rarity: best.rarity || '',
+      imageUrl: best.image ? `${best.image}/high.webp` : '',
+      imageFallback: best.image ? `${best.image}/low.webp` : '',
+      pricing
+    };
+  }
+
+  async function lookupBook(isbnRaw, titleRaw) {
+    const cleanIsbn = String(isbnRaw || '').replace(/[^0-9Xx]/g, '');
+    let url = '';
+    if (cleanIsbn.length === 10 || cleanIsbn.length === 13) {
+      url = `https://openlibrary.org/search.json?isbn=${encodeURIComponent(cleanIsbn)}&fields=title,author_name,first_publish_year,publisher,cover_i,isbn,edition_count&limit=3`;
+    } else if (titleRaw) {
+      url = `https://openlibrary.org/search.json?q=${encodeURIComponent(titleRaw)}&fields=title,author_name,first_publish_year,publisher,cover_i,isbn,edition_count&limit=3`;
+    } else {
+      return null;
+    }
+    const data = await fetchJsonTimeout(url, 9000);
+    const doc = data && data.docs && data.docs[0];
+    if (!doc) return null;
+    return {
+      type: 'openlibrary',
+      title: doc.title || titleRaw,
+      author: Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : '',
+      year: doc.first_publish_year || '',
+      publisher: Array.isArray(doc.publisher) ? doc.publisher[0] : '',
+      coverUrl: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : ''
+    };
+  }
+
+  /* =========================================================
+     11. FULL ANALYSIS PIPELINE
+     ========================================================= */
+  async function analyzeCurrentView(customCropRect = null) {
+    if (state.busy) return;
+    if (state.sourceType === 'none') {
+      toast('Active la caméra ou importe une photo.');
+      return;
+    }
+    if (!(state.cfg.apiKey && state.cfg.apiKey.trim().length > 10)) {
+      toast('Ajoute d\'abord ta clé API Gemini gratuite (⚙️).', 3800);
+      openModal('settingsModal');
+      return;
+    }
+
+    const cap = captureMediaCanvas(customCropRect);
+    if (!cap) {
+      toast('Image non prête, réessaie dans 1 seconde.');
+      return;
+    }
+
+    state.busy = true;
+    $('btnShutter').classList.add('busy');
+    setStatus('Analyse IA en cours…', 'busy');
+
+    try {
+      const dataUrl = cap.canvas.toDataURL('image/jpeg', 0.85);
+      const b64 = dataUrl.split(',')[1];
+      state.lastImageB64 = b64;
+      state.lastImageMime = 'image/jpeg';
+      state.lastThumbDataUrl = makeThumbDataUrl(cap.canvas);
+
+      const { parsed, sources, notice, usedModel } = await callGeminiVision(b64, 'image/jpeg');
+
+      // Map box back if cropped
+      let box = Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4 ? parsed.box_2d : null;
+      if (cap.cropNorm) {
+        if (box) {
+          const [cy1, cx1, cy2, cx2] = cap.cropNorm;
+          const ch = cy2 - cy1, cw = cx2 - cx1;
+          box = [
+            cy1 + (box[0] / 1000) * ch,
+            cx1 + (box[1] / 1000) * cw,
+            cy1 + (box[2] / 1000) * ch,
+            cx1 + (box[3] / 1000) * cw
+          ];
+        } else {
+          box = cap.cropNorm;
+        }
+      }
+      state.lastBoxNormalized = box;
+
+      // Real enrichment calls
+      let enrichment = null;
+      const numLike = parsed.card_number || ((parsed.title || '').match(/\b([A-Za-z]{0,4}\d{1,3}\/\d{1,3})\b/) || [])[1] || '';
+      if (parsed.category === 'tcg_pokemon' || (numLike && /pok[eé]mon|vstar|vmax|gx|ex\b/i.test((parsed.title || '') + ' ' + (parsed.search_query || '')))) {
+        setStatus('Vérification Cardmarket (TCGdex)…', 'busy');
+        enrichment = await lookupPokemonCard(parsed.title || parsed.search_query, numLike, parsed.model_or_set, parsed.language);
+      } else if (parsed.category === 'livre' || (parsed.isbn && String(parsed.isbn).replace(/\D/g, '').length >= 10)) {
+        setStatus('Vérification Open Library…', 'busy');
+        enrichment = await lookupBook(parsed.isbn, parsed.title || parsed.search_query);
+      }
+
+      const result = normalizeResult(parsed, enrichment, sources, notice, usedModel);
+      state.currentResult = result;
+      state.chatHistory = [];
+      state.lastScanAt = Date.now();
+
+      renderResult(result);
+      drawOverlayBox();
+      setStatus(enrichment && enrichment.pricing ? 'Cote Cardmarket chargée' : 'Analyse terminée', 'ok');
+
+      // Voice feedback
+      const spokenMid = result.priceMid > 0 ? `estimé à ${Math.round(result.priceMid)} ${result.currency === 'USD' ? 'dollars' : 'euros'}` : 'sans cote automatique';
+      speakText(`${result.title}, ${spokenMid}.`);
+      return result;
+    } catch (e) {
+      const msg = e && e.message ? e.message : 'Erreur inconnue.';
+      logErr(msg);
+      setStatus(msg, 'err');
+      toast(msg, 4500);
+      return null;
+    } finally {
+      state.busy = false;
+      $('btnShutter').classList.remove('busy');
+    }
+  }
+
+  function normalizeResult(parsed, enrichment, sources, notice, usedModel) {
+    const res = {
+      title: parsed.title || 'Objet identifié',
+      category: parsed.category || 'autre',
+      brand: parsed.brand || '',
+      modelOrSet: parsed.model_or_set || '',
+      cardNumber: parsed.card_number || '',
+      condition: parsed.condition_visible || '',
+      language: parsed.language || '',
+      confidence: typeof parsed.confidence === 'number' ? Math.max(0, Math.min(100, Math.round(parsed.confidence))) : 0,
+      query: (parsed.search_query || parsed.title || '').trim(),
+      priceLow: Number(parsed.est_low_eur) || 0,
+      priceMid: Number(parsed.est_mid_eur) || 0,
+      priceHigh: Number(parsed.est_high_eur) || 0,
+      currency: 'EUR',
+      priceSourceType: 'ai', // 'real' | 'ai'
+      priceSourceLabel: `Estim. IA indicative (${usedModel})`,
+      priceNote: parsed.price_note || 'Estimation IA indicative : vérifie toujours les ventes réelles via les liens ci-dessous.',
+      checkPoints: Array.isArray(parsed.check_points) ? parsed.check_points.slice(0, 6) : [],
+      enrichment: enrichment || null,
+      sources: Array.isArray(sources) ? sources : [],
+      notice: notice || '',
+      thumb: state.lastThumbDataUrl || '',
+      createdAt: new Date().toISOString()
+    };
+
+    if (enrichment && enrichment.type === 'tcgdex') {
+      const numLabel = enrichment.officialCount ? `${enrichment.localId}/${enrichment.officialCount}` : enrichment.localId;
+      res.title = `${enrichment.name} ${numLabel}`.trim();
+      res.modelOrSet = enrichment.setName || res.modelOrSet;
+      res.cardNumber = numLabel;
+      res.query = `${enrichment.name} ${numLabel}`.trim();
+      if (enrichment.pricing) {
+        const pr = enrichment.pricing;
+        res.priceLow = pr.low;
+        res.priceMid = pr.mid;
+        res.priceHigh = pr.high;
+        res.currency = pr.currency;
+        res.priceSourceType = 'real';
+        res.priceSourceLabel = `${pr.provider} · ${pr.variant}${pr.updated ? ' (' + pr.updated + ')' : ''}`;
+        const extras = [];
+        if (pr.avg7 > 0) extras.push(`moy. 7j : ${fmtPrice(pr.avg7, pr.currency)}`);
+        if (pr.avg30 > 0) extras.push(`moy. 30j : ${fmtPrice(pr.avg30, pr.currency)}`);
+        res.priceNote = `Données marché réelles ${pr.provider}${extras.length ? ' — ' + extras.join(' · ') : ''}. Compare attentivement l'état et l'authenticité.`;
+      }
+    } else if (enrichment && enrichment.type === 'openlibrary') {
+      res.title = enrichment.title || res.title;
+      res.brand = enrichment.author || res.brand;
+      res.modelOrSet = [enrichment.publisher, enrichment.year].filter(Boolean).join(' · ') || res.modelOrSet;
+    }
+
+    if (res.notice) {
+      res.priceNote = `${res.notice} ${res.priceNote}`;
+    }
+    return res;
+  }
+
+  /* Manual lookup without Gemini key (Pokémon TCG or Book/ISBN) */
+  async function runManualLookup(queryRaw) {
+    const q = (queryRaw || '').trim();
+    if (!q) return;
+    setStatus('Recherche Cardmarket / Open Library…', 'busy');
+    const cleanDigits = q.replace(/[^0-9Xx]/g, '');
+    let enrichment = null;
+    let cat = 'autre';
+    if ((cleanDigits.length === 10 || cleanDigits.length === 13) && /^[\d\-\sXx]+$/.test(q)) {
+      cat = 'livre';
+      enrichment = await lookupBook(cleanDigits, '');
+    } else {
+      const m = q.match(/\b([A-Za-z]{0,4}\d{1,3}\/\d{1,3}|SWSH\d+|SVP\d+|TG\d+(?:\/TG\d+)?|GG\d+(?:\/GG\d+)?)\b/i);
+      const num = m ? m[1] : '';
+      const nameOnly = num ? q.replace(num, '').trim() : q;
+      cat = num ? 'tcg_pokemon' : 'autre';
+      enrichment = await lookupPokemonCard(nameOnly, num, '', '');
+      if (!enrichment && !num) {
+        enrichment = await lookupBook('', q);
+        if (enrichment) cat = 'livre';
+      }
+    }
+
+    const fakeParsed = {
+      title: q,
+      category: cat,
+      search_query: q,
+      confidence: enrichment ? 90 : 0,
+      est_low_eur: 0,
+      est_mid_eur: 0,
+      est_high_eur: 0,
+      price_note: enrichment
+        ? 'Fiche trouvée sans IA. Utilise les liens ci-dessous pour comparer les ventes réelles.'
+        : 'Aucune fiche directe trouvée. Utilise les liens de recherche ci-dessous ou ajoute ta clé Gemini pour la vision.',
+      check_points: ['Vérifie l\'édition exacte et le numéro/ISBN.', 'Compare les photos réelles d\'annonces vendues.']
+    };
+    const res = normalizeResult(fakeParsed, enrichment, [], '', 'Recherche directe');
+    if (!enrichment || !enrichment.pricing) {
+      res.priceSourceType = 'info';
+      res.priceSourceLabel = 'Recherche directe';
+    }
+    state.currentResult = res;
+    state.lastBoxNormalized = null;
+    renderResult(res);
+    setStatus(enrichment ? 'Fiche trouvée' : 'Liens prêts', enrichment ? 'ok' : '');
+  }
+
+  /* =========================================================
+     12. RENDER RESULT SHEET + MARKET LINKS + NEGO CALCULATOR
+     ========================================================= */
+  function buildMarketLinks(q, category) {
+    const enc = encodeURIComponent(q);
+    const links = [];
+    if (category === 'tcg_pokemon' || category === 'tcg_autre') {
+      links.push({ name: 'Cardmarket', url: `https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${enc}`, accent: true });
+      links.push({ name: 'PriceCharting', url: `https://www.pricecharting.com/search-products?q=${enc}&type=prices`, accent: true });
+    } else if (category === 'jeu_video') {
+      links.push({ name: 'PriceCharting', url: `https://www.pricecharting.com/search-products?q=${enc}&type=prices`, accent: true });
+    }
+    links.push({ name: 'eBay (vendus)', url: `https://www.ebay.fr/sch/i.html?_nkw=${enc}&LH_Sold=1&LH_Complete=1`, accent: true });
+    links.push({ name: 'Leboncoin', url: `https://www.leboncoin.fr/recherche?text=${enc}` });
+    links.push({ name: 'Vinted', url: `https://www.vinted.fr/catalog?search_text=${enc}` });
+    if (category === 'livre') {
+      links.push({ name: 'Rakuten', url: `https://fr.shopping.rakuten.com/s/${enc}` });
+      links.push({ name: 'Momox / AbeBooks', url: `https://www.abebooks.fr/servlet/SearchResults?kn=${enc}` });
+    } else {
+      links.push({ name: 'Rakuten', url: `https://fr.shopping.rakuten.com/s/${enc}` });
+    }
+    links.push({ name: 'Google Shopping', url: `https://www.google.fr/search?tbm=shop&q=${enc}` });
+    return links;
+  }
+
+  function renderMarketLinks(q, category) {
+    const grid = $('marketLinksGrid');
+    const links = buildMarketLinks(q || 'occasion', category || 'autre');
+    grid.innerHTML = links.map((l) =>
+      `<a class="market-link${l.accent ? ' accent' : ''}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.name)} ↗</a>`
+    ).join('');
+  }
+
+  function renderResult(res) {
+    const sheet = $('resultSheet');
+    sheet.classList.add('show');
+    sheet.classList.remove('collapsed');
+    state.sheetState = 'peek';
+    $('btnSheetExpand').textContent = '⌃';
+
+    const srcCls = res.priceSourceType === 'real' ? 'real' : (res.priceSourceType === 'info' ? 'info' : 'ai');
+    const catLabel = (res.category || 'autre').replace(/_/g, ' ').toUpperCase();
+    const parts = [`<span class="src-badge ${srcCls}">${esc(res.priceSourceType === 'real' ? 'DONNÉE RÉELLE' : res.priceSourceType === 'info' ? 'LIENS' : 'ESTIM. IA')}</span>`, esc(catLabel)];
+    if (res.modelOrSet) parts.push(esc(res.modelOrSet));
+    if (res.confidence > 0) parts.push(`${res.confidence}%`);
+    $('sheetKicker').innerHTML = parts.join(' · ');
+    $('sheetTitle').textContent = res.title;
+
+    $('priceLow').textContent = fmtPrice(res.priceLow, res.currency);
+    $('priceMidLbl').textContent = res.priceSourceType === 'real' ? 'Tendance / Moy.' : 'Indicatif IA';
+    $('priceMid').textContent = fmtPrice(res.priceMid, res.currency);
+    $('priceHigh').textContent = fmtPrice(res.priceHigh, res.currency);
+    $('priceNote').textContent = `${res.priceSourceLabel} — ${res.priceNote}`;
+
+    // Comparison visual (TCGdex / Open Library)
+    const cmp = $('tcgCompareBox');
+    if (res.enrichment && (res.enrichment.imageUrl || res.enrichment.coverUrl)) {
+      const img = $('tcgOfficialImg');
+      const url = safeUrl(res.enrichment.imageUrl || res.enrichment.coverUrl);
+      const fb = safeUrl(res.enrichment.imageFallback || '');
+      img.src = url;
+      img.style.display = url ? 'block' : 'none';
+      img.onerror = () => {
+        if (fb && img.src !== fb) img.src = fb;
+        else img.style.display = 'none';
+      };
+      if (res.enrichment.type === 'tcgdex') {
+        $('tcgOfficialInfo').innerHTML = `<strong>Visuel officiel</strong><br>${esc(res.enrichment.name)} · ${esc(res.enrichment.localId)}${res.enrichment.officialCount ? '/' + esc(res.enrichment.officialCount) : ''}<br>${esc(res.enrichment.setName)}${res.enrichment.rarity ? ' · ' + esc(res.enrichment.rarity) : ''}`;
+      } else {
+        $('tcgOfficialInfo').innerHTML = `<strong>Open Library</strong><br>${esc(res.enrichment.title)}<br>${esc([res.enrichment.author, res.enrichment.year].filter(Boolean).join(' · '))}`;
+      }
+      cmp.style.display = 'flex';
+    } else {
+      cmp.style.display = 'none';
+    }
+
+    $('marketQueryInput').value = res.query;
+    renderMarketLinks(res.query, res.category);
+
+    // Grounding sources
+    const sl = $('sourcesList');
+    if (res.sources && res.sources.length) {
+      sl.innerHTML = '<span>Sources :</span>' + res.sources.map((s) =>
+        `<a href="${esc(safeUrl(s.uri))}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`
+      ).join('');
+    } else {
+      sl.innerHTML = '';
+    }
+
+    // Checkpoints
+    const cl = $('checkList');
+    const cps = res.checkPoints.length ? res.checkPoints : ['Vérifie l\'état réel et les accessoires.', 'Compare avec les ventes terminées avant d\'acheter.'];
+    cl.innerHTML = cps.map((txt, i) =>
+      `<label class="check-item"><input type="checkbox" id="chk_${i}" /><span>${esc(txt)}</span></label>`
+    ).join('');
+
+    // Chat reset
+    $('chatLog').innerHTML = state.lastImageB64
+      ? '<div class="chat-msg ai">Pose-moi une question précise sur cette photo (édition, état, authenticité…).</div>'
+      : '<div class="chat-msg ai">Prends ou importe une photo pour activer le chat visuel.</div>';
+
+    // Reset Nego default target
+    $('negoTargetResale').placeholder = res.priceMid > 0 && res.currency === 'EUR' ? String(Math.round(res.priceMid)) : 'Ex : 25';
+    updateNego();
+  }
+
+  function updateNego() {
+    const res = state.currentResult;
+    const ask = parseFloat($('negoAsk').value);
+    const feesExtra = parseFloat($('negoFees').value) || 0;
+    const targetInput = parseFloat($('negoTargetResale').value);
+    const baseRef = (!Number.isNaN(targetInput) && targetInput > 0)
+      ? targetInput
+      : (res && res.currency === 'EUR' && res.priceMid > 0 ? res.priceMid : 0);
+
+    const plat = $('negoPlatform').value;
+    let feePct = 0, feeFix = 0;
+    if (plat === 'cm') feePct = 0.05;
+    if (plat === 'ebay') { feePct = 0.08; feeFix = 0.35; }
+
+    const netSale = baseRef > 0 ? baseRef * (1 - feePct) - feeFix - feesExtra : 0;
+    const maxOffer = netSale > 0 ? Math.max(0, Math.floor((netSale * 0.70) * 2) / 2) : 0;
+    $('negoMaxOffer').textContent = maxOffer > 0 ? fmtPrice(maxOffer, 'EUR') : '—';
+
+    const vp = $('verdictPill');
+    if (Number.isNaN(ask) || ask <= 0 || baseRef <= 0) {
+      $('negoNetVal').textContent = '—';
+      $('negoNetVal').className = 'nego-stat-val';
+      $('negoDetails').textContent = baseRef <= 0
+        ? 'Indique un prix de revente visé (en €) pour calculer ta marge.'
+        : 'Saisis le prix demandé par le vendeur.';
+      vp.style.display = 'none';
+      return;
+    }
+
+    const netMargin = netSale - ask;
+    const pct = Math.round((netMargin / ask) * 100);
+    $('negoNetVal').textContent = `${netMargin >= 0 ? '+' : ''}${netMargin.toFixed(2).replace('.', ',')} € (${pct >= 0 ? '+' : ''}${pct}%)`;
+    $('negoNetVal').className = 'nego-stat-val ' + (netMargin >= 0 ? 'pos' : 'neg');
+    $('negoDetails').textContent = `Revente nette : ${netSale.toFixed(2).replace('.', ',')} € après frais plateforme (${Math.round(feePct * 100)}%${feeFix ? ' + ' + feeFix.toFixed(2).replace('.', ',') + ' €' : ''}) et annexes.`;
+
+    vp.style.display = 'inline-flex';
+    if (ask <= baseRef * 0.55) { vp.textContent = 'PÉPITE'; vp.className = 'verdict-pill great'; }
+    else if (ask <= baseRef * 0.75) { vp.textContent = 'BON PRIX'; vp.className = 'verdict-pill good'; }
+    else if (ask <= baseRef * 0.95) { vp.textContent = 'LIMITE'; vp.className = 'verdict-pill fair'; }
+    else { vp.textContent = 'TROP CHER'; vp.className = 'verdict-pill high'; }
+  }
+
+  /* =========================================================
+     13. MULTIMODAL FOLLOW-UP CHAT + VOICE INPUT
+     ========================================================= */
+  function appendChat(role, text) {
+    const log = $('chatLog');
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + role;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendChatQuestion(q) {
+    const txt = (q || '').trim();
+    if (!txt) return;
+    if (!(state.cfg.apiKey && state.cfg.apiKey.trim().length > 10)) {
+      toast('Clé API Gemini requise pour le chat.');
+      return;
+    }
+    if (!state.lastImageB64) {
+      toast('Analyse d\'abord une photo.');
+      return;
+    }
+    appendChat('user', txt);
+    $('chatInput').value = '';
+    const waitEl = document.createElement('div');
+    waitEl.className = 'chat-msg ai';
+    waitEl.textContent = 'Réflexion…';
+    $('chatLog').appendChild(waitEl);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+
+    try {
+      const model = activeModel();
+      const contents = [
+        {
+          role: 'user',
+          parts: [
+            { text: `Contexte: tu as déjà analysé cette photo (titre identifié: ${state.currentResult ? state.currentResult.title : ''}). Réponds en français, court et concret.` },
+            { inlineData: { mimeType: state.lastImageMime, data: state.lastImageB64 } }
+          ]
+        },
+        ...state.chatHistory.slice(-6),
+        { role: 'user', parts: [{ text: txt }] }
+      ];
+      const gen = buildGenerationConfig(model, false, false);
+      const data = await fetchGemini(model, state.cfg.apiKey.trim(), { contents, generationConfig: gen }, 25000);
+      const answer = extractGeminiText(data);
+      waitEl.textContent = answer;
+      state.chatHistory.push({ role: 'user', parts: [{ text: txt }] });
+      state.chatHistory.push({ role: 'model', parts: [{ text: answer }] });
+      speakText(answer.slice(0, 220));
+    } catch (e) {
+      waitEl.textContent = 'Erreur : ' + (e.message || 'Impossible de répondre.');
+      logErr('Chat error: ' + (e.message || e));
+    }
+  }
+
+  function startVoiceDictation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast('Dictée vocale non supportée sur ce navigateur.');
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = 'fr-FR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      toast('Parle maintenant…', 2000);
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        $('chatInput').value = transcript;
+        sendChatQuestion(transcript);
+      };
+      rec.onerror = (ev) => toast('Micro : ' + ev.error);
+      rec.start();
+    } catch (e) {
+      toast('Dictée impossible.');
+    }
+  }
+
+  /* =========================================================
+     14. LIVE STABILIZATION LOOP & BURST QUEUE
+     ========================================================= */
+  const motionCanvas = document.createElement('canvas');
+  motionCanvas.width = 64;
+  motionCanvas.height = 36;
+  const motionCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+
+  function sampleLuma() {
+    const vid = $('liveVideo');
+    if (!vid || !vid.videoWidth || vid.readyState < 2) return null;
+    try {
+      motionCtx.drawImage(vid, 0, 0, 64, 36);
+      const d = motionCtx.getImageData(0, 0, 64, 36).data;
+      const out = new Uint8Array(64 * 36);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        out[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+      }
+      return out;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function madDiff(a, b) {
+    if (!a || !b || a.length !== b.length) return 255;
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+    return sum / a.length;
+  }
+
+  function startLiveLoop() {
+    stopLiveLoop();
+    if (state.sourceType !== 'camera' && state.sourceType !== 'video') return;
+    $('stabBar').classList.add('show');
+    $('btnShutter').classList.add('live-on');
+
+    state.liveTimer = setInterval(async () => {
+      if (document.hidden || state.mode !== 'live' || state.cropMode || state.busy) return;
+      if (state.sourceType !== 'camera' && state.sourceType !== 'video') return;
+      if (!(state.cfg.apiKey && state.cfg.apiKey.trim().length > 10)) return;
+
+      const cur = sampleLuma();
+      if (!cur) return;
+      const diff = madDiff(cur, state.prevFrameLuma);
+      state.prevFrameLuma = cur;
+
+      const now = Date.now();
+      const cooldown = parseInt(state.cfg.liveCooldown, 10) || 4500;
+      const stableThreshold = 10;
+
+      if (diff < stableThreshold) {
+        if (!state.stableSince) state.stableSince = now;
+        const elapsed = now - state.stableSince;
+        const pct = Math.min(100, (elapsed / 900) * 100);
+        $('stabFill').style.width = pct + '%';
+
+        const changedFromLast = !state.lastScanLuma || madDiff(cur, state.lastScanLuma) > 14;
+        if (elapsed >= 900 && now - state.lastScanAt >= cooldown && changedFromLast) {
+          state.lastScanLuma = cur;
+          state.stableSince = 0;
+          $('stabFill').style.width = '0%';
+          await analyzeCurrentView();
+        }
+      } else {
+        state.stableSince = 0;
+        $('stabFill').style.width = '0%';
+      }
+    }, 220);
+  }
+
+  async function enqueueBurstShot() {
+    const cap = captureMediaCanvas(null);
+    if (!cap) {
+      toast('Active d\'abord la caméra ou une photo.');
+      return;
+    }
+    const b64 = cap.canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    const thumb = makeThumbDataUrl(cap.canvas);
+    state.burstQueue.push({ b64, thumb });
+    toast(`Rafale : ${state.burstQueue.length} en file d'attente`);
+    if (state.burstProcessing) return;
+
+    state.burstProcessing = true;
+    while (state.burstQueue.length > 0) {
+      const item = state.burstQueue.shift();
+      state.busy = true;
+      $('btnShutter').classList.add('busy');
+      setStatus(`Rafale (${state.burstQueue.length} restant)…`, 'busy');
+      try {
+        const { parsed, sources, notice, usedModel } = await callGeminiVision(item.b64, 'image/jpeg');
+        let enrichment = null;
+        if (parsed.category === 'tcg_pokemon') {
+          enrichment = await lookupPokemonCard(parsed.title || parsed.search_query, parsed.card_number, parsed.model_or_set, parsed.language);
+        }
+        const res = normalizeResult(parsed, enrichment, sources, notice, usedModel);
+        res.thumb = item.thumb;
+        state.currentResult = res;
+        state.lastImageB64 = item.b64;
+        state.lastThumbDataUrl = item.thumb;
+        renderResult(res);
+        // Auto-save burst shots into Butin so nothing is lost
+        addResultToLoot(res, 0);
+      } catch (e) {
+        logErr('Rafale: ' + (e.message || e));
+        toast('Rafale interrompue : ' + (e.message || 'Erreur'), 4000);
+        break;
+      } finally {
+        state.busy = false;
+        $('btnShutter').classList.remove('busy');
+      }
+      if (state.burstQueue.length) await new Promise((r) => setTimeout(r, 700));
+    }
+    state.burstProcessing = false;
+    setStatus('File rafale terminée', 'ok');
+  }
+
+  /* =========================================================
+     15. LOOT (HISTORY & CSV/JSON EXPORT)
+     ========================================================= */
+  function addResultToLoot(res, askOverride = null) {
+    if (!res) return;
+    const ask = askOverride !== null ? askOverride : (parseFloat($('negoAsk').value) || 0);
+    const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      date: res.createdAt || new Date().toISOString(),
+      title: res.title,
+      category: res.category,
+      source: res.priceSourceLabel,
+      currency: res.currency || 'EUR',
+      low: res.priceLow || 0,
+      mid: res.priceMid || 0,
+      high: res.priceHigh || 0,
+      paid: ask > 0 ? ask : 0,
+      query: res.query || '',
+      thumb: res.thumb || ''
+    };
+    state.loot.unshift(entry);
+    // Cap stored items at 120 to avoid filling localStorage quota
+    if (state.loot.length > 120) state.loot = state.loot.slice(0, 120);
+    saveLoot();
+    toast('Ajouté au butin.');
+  }
+
+  function renderLoot() {
+    const list = $('lootList');
+    let spent = 0, estVal = 0;
+    for (const it of state.loot) {
+      spent += Number(it.paid) || 0;
+      if (it.currency === 'EUR') estVal += Number(it.mid) || 0;
+    }
+    $('lootCount').textContent = String(state.loot.length);
+    $('lootSpent').textContent = `${Math.round(spent)} €`;
+    $('lootValue').textContent = `${Math.round(estVal)} €`;
+
+    if (!state.loot.length) {
+      list.innerHTML = '<p class="hint" style="text-align:center;padding:18px 0;">Aucun objet sauvegardé pour l\'instant.</p>';
+      return;
+    }
+    list.innerHTML = state.loot.map((it) => {
+      const d = it.date ? new Date(it.date).toLocaleDateString('fr-FR') : '';
+      const thumb = it.thumb ? `<img class="loot-thumb" src="${esc(safeUrl(it.thumb))}" alt="" />` : '<div class="loot-thumb"></div>';
+      return `<div class="loot-item">
+        ${thumb}
+        <div class="loot-info">
+          <div class="loot-name">${esc(it.title)}</div>
+          <div class="loot-sub tabular">${esc(d)} · Est. ${esc(fmtPrice(it.mid, it.currency))}${it.paid > 0 ? ' · Payé ' + esc(fmtPrice(it.paid, 'EUR')) : ''}</div>
+          <div class="loot-sub">${esc(it.source)}</div>
+        </div>
+        <button class="danger loot-del" data-id="${esc(it.id)}" type="button" style="min-height:36px;padding:0 9px;font-size:12px;">✕</button>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.loot-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.loot = state.loot.filter((x) => x.id !== btn.dataset.id);
+        saveLoot();
+        renderLoot();
+      });
+    });
+  }
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 250);
+  }
+
+  function csvSafeCell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function exportCsv() {
+    if (!state.loot.length) return toast('Rien à exporter.');
+    const header = ['Date', 'Objet', 'Catégorie', 'Source', 'Devise', 'Bas', 'Médiane', 'Haut', 'Payé', 'Requête'].map(csvSafeCell).join(';');
+    const rows = state.loot.map((it) => [
+      it.date, it.title, it.category, it.source, it.currency,
+      String(it.low).replace('.', ','),
+      String(it.mid).replace('.', ','),
+      String(it.high).replace('.', ','),
+      String(it.paid).replace('.', ','),
+      it.query
+    ].map(csvSafeCell).join(';'));
+    downloadBlob('chinelens-butin.csv', '\uFEFF' + [header, ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+  }
+
+  function exportJson() {
+    if (!state.loot.length) return toast('Rien à exporter.');
+    downloadBlob('chinelens-butin.json', JSON.stringify(state.loot, null, 2), 'application/json;charset=utf-8');
+  }
+
+  /* =========================================================
+     16. SETTINGS & DIAGNOSTIC
+     ========================================================= */
+  function syncSettingsUi() {
+    $('cfgApiKey').value = state.cfg.apiKey || '';
+    const preset = ['gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+    if (preset.includes(state.cfg.model)) {
+      $('cfgModel').value = state.cfg.model;
+      $('cfgCustomModelWrap').style.display = 'none';
+    } else {
+      $('cfgModel').value = 'custom';
+      $('cfgCustomModel').value = state.cfg.customModel || state.cfg.model;
+      $('cfgCustomModelWrap').style.display = 'block';
+    }
+    $('cfgMaxDim').value = String(state.cfg.maxDim || 1280);
+    $('cfgLiveCooldown').value = String(state.cfg.liveCooldown || 4500);
+    $('cfgGrounding').checked = !!state.cfg.useGrounding;
+  }
+
+  async function renderDiag() {
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    let camPerm = 'inconnu';
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        const p = await navigator.permissions.query({ name: 'camera' });
+        camPerm = p.state;
+      }
+    } catch (e) {}
+    const cams = await detectCameras();
+    const kb = (safeStorage.approxBytes() / 1024).toFixed(1);
+    const rows = [
+      ['Protocole / HTTPS', window.isSecureContext ? `Sécurisé (${location.protocol})` : `NON sécurisé (${location.protocol})`, window.isSecureContext ? 'ok' : 'bad'],
+      ['Mode d\'affichage', isStandalone ? 'Application installée (plein écran)' : 'Navigateur standard', isStandalone ? 'ok' : 'warn'],
+      ['Service Worker', state.swStatus, state.swStatus.startsWith('Actif') ? 'ok' : 'warn'],
+      ['Permission caméra', camPerm, camPerm === 'granted' ? 'ok' : (camPerm === 'denied' ? 'bad' : 'warn')],
+      ['Caméras détectées', String(cams.length), cams.length > 0 ? 'ok' : 'warn'],
+      ['Stockage local', safeStorage.ok ? `OK (${kb} Ko)` : 'Mémoire volatile (restreint)', safeStorage.ok ? 'ok' : 'warn'],
+      ['Modèle IA actif', activeModel(), 'ok'],
+      ['Clé API configurée', state.cfg.apiKey && state.cfg.apiKey.length > 10 ? 'Oui' : 'Non', state.cfg.apiKey && state.cfg.apiKey.length > 10 ? 'ok' : 'warn'],
+      ['Écran', `${window.innerWidth}×${window.innerHeight} (DPR ${window.devicePixelRatio || 1})`, '']
+    ];
+    $('diagGrid').innerHTML = rows.map(([k, v, cls]) =>
+      `<div class="diag-k">${esc(k)}</div><div class="diag-v ${cls}">${esc(v)}</div>`
+    ).join('');
+    $('diagLastErr').textContent = state.lastError || 'Aucune erreur enregistrée.';
+  }
+
+  /* =========================================================
+     17. WIRE EVENTS
+     ========================================================= */
+  $('btnOpenDiag').addEventListener('click', () => openModal('diagModal'));
+  $('btnOpenSettings').addEventListener('click', () => openModal('settingsModal'));
+  $('btnKeyBadge').addEventListener('click', () => openModal('settingsModal'));
+  $('btnIdleSetupKey').addEventListener('click', () => openModal('settingsModal'));
+  $('btnOpenLoot').addEventListener('click', () => openModal('lootModal'));
+
+  $('btnSpeechToggle').addEventListener('click', () => {
+    state.cfg.speech = !state.cfg.speech;
+    saveCfg();
+    toast(state.cfg.speech ? 'Annonce vocale activée.' : 'Annonce vocale coupée.');
+  });
+
+  // Rail & Idle media triggers
+  $('btnRailCam').addEventListener('click', () => startCamera(state.facingMode));
+  $('btnIdleLive').addEventListener('click', () => startCamera(state.facingMode));
+  $('btnRailPhoto').addEventListener('click', () => $('inputNativeCam').click());
+  $('btnIdlePhoto').addEventListener('click', () => $('inputNativeCam').click());
+  $('btnRailGallery').addEventListener('click', () => $('inputGallery').click());
+  $('btnIdleGallery').addEventListener('click', () => $('inputGallery').click());
+  $('btnRailVideo').addEventListener('click', () => $('inputVideoFile').click());
+
+  $('inputNativeCam').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('inputGallery').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  $('inputVideoFile').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) loadVideoFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  // Paste & drag-drop image support
+  window.addEventListener('paste', (e) => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        loadImageFile(it.getAsFile());
+        break;
+      }
+    }
+  });
+  $('vfStage').addEventListener('dragover', (e) => e.preventDefault());
+  $('vfStage').addEventListener('drop', (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    if (f.type.startsWith('video/')) loadVideoFile(f);
+    else if (f.type.startsWith('image/')) loadImageFile(f);
+  });
+
+  // Manual search (works without Gemini key)
+  $('manualSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runManualLookup($('manualSearchInput').value);
+  });
+
+  // Stage quick tools
+  $('btnToolZone').addEventListener('click', () => {
+    if (state.cropMode) exitCropMode(true);
+    else enterCropMode();
+  });
+  $('btnCropCancel').addEventListener('click', () => exitCropMode(true));
+  $('btnCropAnalyze').addEventListener('click', () => {
+    const r = state.cropRect;
+    exitCropMode(false);
+    if (!r || r.w < 18 || r.h < 18) {
+      toast('Trace d\'abord un rectangle autour de l\'objet.');
+      return;
+    }
+    analyzeCurrentView(r);
+  });
+  $('btnToolZoom').addEventListener('click', () => {
+    state.zoom = state.zoom === 1 ? 2 : (state.zoom === 2 ? 3 : 1);
+    if (state.zoom === 1) { state.panX = 0; state.panY = 0; }
+    $('btnToolZoom').textContent = `${state.zoom}×`;
+    applyTransform();
+  });
+  $('btnToolTorch').addEventListener('click', async () => {
+    const track = state.stream && state.stream.getVideoTracks()[0];
+    if (!track) return;
+    try {
+      state.torchOn = !state.torchOn;
+      await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+      $('btnToolTorch').classList.toggle('active', state.torchOn);
+    } catch (e) {
+      toast('Torche non disponible sur cet objectif.');
+    }
+  });
+  $('btnToolFlip').addEventListener('click', () => {
+    startCamera(state.facingMode === 'environment' ? 'user' : 'environment');
+  });
+  $('btnToolClear').addEventListener('click', clearStage);
+
+  // Mode switcher
+  function setMode(m) {
+    state.mode = m;
+    $('modeLive').classList.toggle('active', m === 'live');
+    $('modeTap').classList.toggle('active', m === 'tap');
+    $('modeBurst').classList.toggle('active', m === 'burst');
+    if (m === 'live') {
+      if (state.sourceType === 'camera' || state.sourceType === 'video') startLiveLoop();
+      else toast('Ouvre la caméra pour utiliser le mode LIVE.');
+    } else {
+      stopLiveLoop();
+    }
+  }
+  $('modeLive').addEventListener('click', () => setMode('live'));
+  $('modeTap').addEventListener('click', () => setMode('tap'));
+  $('modeBurst').addEventListener('click', () => setMode('burst'));
+
+  // Shutter
+  $('btnShutter').addEventListener('click', () => {
+    if (state.sourceType === 'none') {
+      startCamera(state.facingMode);
+      return;
+    }
+    if (state.mode === 'burst') enqueueBurstShot();
+    else analyzeCurrentView(null);
+  });
+
+  // Sheet expand / tabs
+  function cycleSheet() {
+    const sh = $('resultSheet');
+    if (state.sheetState === 'peek') {
+      state.sheetState = 'full';
+      sh.classList.remove('collapsed');
+      sh.classList.add('full');
+      $('btnSheetExpand').textContent = '⌄';
+    } else if (state.sheetState === 'full') {
+      state.sheetState = 'collapsed';
+      sh.classList.remove('full');
+      sh.classList.add('collapsed');
+      $('btnSheetExpand').textContent = '⌃';
+    } else {
+      state.sheetState = 'peek';
+      sh.classList.remove('collapsed', 'full');
+      $('btnSheetExpand').textContent = '⌃';
+    }
+    setTimeout(drawOverlayBox, 210);
+  }
+  $('sheetHead').addEventListener('click', (e) => {
+    if (e.target.closest('#btnSheetExpand')) return;
+    cycleSheet();
+  });
+  $('btnSheetExpand').addEventListener('click', cycleSheet);
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Market query edit + copy
+  $('marketQueryInput').addEventListener('input', () => {
+    const q = $('marketQueryInput').value.trim();
+    const cat = state.currentResult ? state.currentResult.category : 'autre';
+    if (state.currentResult) state.currentResult.query = q;
+    renderMarketLinks(q, cat);
+  });
+  $('btnCopyQuery').addEventListener('click', async () => {
+    const q = $('marketQueryInput').value.trim();
+    if (!q) return;
+    try {
+      await navigator.clipboard.writeText(q);
+      toast('Requête copiée.');
+    } catch (e) {
+      toast('Copie manuelle : ' + q);
+    }
+  });
+  $('btnSaveLootQuick').addEventListener('click', () => addResultToLoot(state.currentResult));
+  $('btnSaveLootNego').addEventListener('click', () => addResultToLoot(state.currentResult));
+
+  // Nego inputs
+  ['negoAsk', 'negoPlatform', 'negoFees', 'negoTargetResale'].forEach((id) => {
+    $(id).addEventListener('input', updateNego);
+    $(id).addEventListener('change', updateNego);
+  });
+
+  // Chat
+  $('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendChatQuestion($('chatInput').value);
+  });
+  $('btnVoiceChat').addEventListener('click', startVoiceDictation);
+
+  // Settings actions
+  $('cfgModel').addEventListener('change', () => {
+    $('cfgCustomModelWrap').style.display = $('cfgModel').value === 'custom' ? 'block' : 'none';
+  });
+  $('btnToggleKeyVis').addEventListener('click', () => {
+    const inp = $('cfgApiKey');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('btnToggleKeyVis').textContent = show ? 'Masquer' : 'Afficher';
+  });
+  $('btnTestKey').addEventListener('click', async () => {
+    const key = $('cfgApiKey').value.trim();
+    const mdl = $('cfgModel').value === 'custom' ? ($('cfgCustomModel').value.trim() || 'gemini-3.5-flash-lite') : $('cfgModel').value;
+    const out = $('keyTestResult');
+    if (!key) {
+      out.textContent = 'Colle d\'abord une clé API.';
+      return;
+    }
+    out.textContent = `Test en cours sur ${mdl}…`;
+    try {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: 'Réponds uniquement OK' }] }],
+        generationConfig: { maxOutputTokens: 16 }
+      };
+      if (/gemini-3/i.test(mdl)) {
+        body.generationConfig.thinkingConfig = { thinkingLevel: /flash-lite/i.test(mdl) ? 'MINIMAL' : 'LOW' };
+      }
+      const data = await fetchGemini(mdl, key, body, 15000);
+      const txt = extractGeminiText(data);
+      out.innerHTML = `<span style="color:#7ee0b3;">✅ Clé valide (${esc(mdl)}) — réponse : ${esc(txt.slice(0, 30))}</span>`;
+    } catch (e) {
+      logErr('Test clé: ' + (e.message || e));
+      out.innerHTML = `<span style="color:#f49b8a;">❌ ${esc(e.message || 'Échec du test')}</span>`;
+    }
+  });
+
+  $('btnSaveSettings').addEventListener('click', () => {
+    state.cfg.apiKey = $('cfgApiKey').value.trim();
+    state.cfg.model = $('cfgModel').value;
+    state.cfg.customModel = $('cfgCustomModel').value.trim();
+    state.cfg.maxDim = parseInt($('cfgMaxDim').value, 10) || 1280;
+    state.cfg.liveCooldown = parseInt($('cfgLiveCooldown').value, 10) || 4500;
+    state.cfg.useGrounding = $('cfgGrounding').checked;
+    saveCfg();
+    closeModal('settingsModal');
+    toast('Réglages enregistrés.');
+  });
+
+  // Loot actions
+  $('btnExportCsv').addEventListener('click', exportCsv);
+  $('btnExportJson').addEventListener('click', exportJson);
+  $('btnClearLoot').addEventListener('click', () => {
+    if (!state.loot.length) return;
+    if (!confirm('Supprimer tout le butin enregistré ?')) return;
+    state.loot = [];
+    saveLoot();
+    renderLoot();
+  });
+
+  // Diagnostic actions
+  $('btnDiagRefresh').addEventListener('click', renderDiag);
+  $('btnDownloadHtml').addEventListener('click', () => {
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    downloadBlob('index.html', html, 'text/html;charset=utf-8');
+    toast('index.html exporté (sans clé API codée en dur).');
+  });
+
+  // Visibility pause
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) state.stableSince = 0;
+  });
+
+  /* =========================================================
+     18. PWA INSTALL PROMPT & SERVICE WORKER
+     ========================================================= */
+  async function triggerInstall() {
+    if (state.installPromptEvent) {
+      try {
+        state.installPromptEvent.prompt();
+        const choice = await state.installPromptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          toast('Installation lancée !');
+          $('btnInstallTop').style.display = 'none';
+        }
+        state.installPromptEvent = null;
+      } catch (e) {}
+    } else {
+      toast('Dans Chrome : menu ⋮ → "Installer l\'application" (en HTTPS).', 4200);
+    }
+  }
+  $('btnInstallTop').addEventListener('click', triggerInstall);
+  $('btnInstallSettings').addEventListener('click', triggerInstall);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.installPromptEvent = e;
+    $('btnInstallTop').style.display = 'inline-flex';
+  });
+  window.addEventListener('appinstalled', () => {
+    $('btnInstallTop').style.display = 'none';
+    state.installPromptEvent = null;
+    toast('ChineLens est installé sur ton écran d\'accueil !');
+  });
+
+  // Graceful fallback if opened standalone without icon PNG alongside
+  $('idleLogoImg').addEventListener('error', () => {
+    $('idleLogoImg').style.display = 'none';
+  });
+
+  if ('serviceWorker' in navigator && window.isSecureContext && /^https?:/i.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          state.swStatus = reg.active ? 'Actif (prêt hors-ligne)' : 'Enregistré';
+        })
+        .catch((e) => {
+          state.swStatus = 'Erreur (' + (e && e.message ? e.message.slice(0, 40) : 'inconnue') + ')';
+        });
+    });
+  } else {
+    state.swStatus = window.isSecureContext ? 'Inactif (hors HTTP/S)' : 'Inactif (contexte non HTTPS)';
+  }
+
+  // Initial UI sync
+  updateTopBadges();
+  updateLootBadge();
+})();
+</script>
+</body>
+</html>

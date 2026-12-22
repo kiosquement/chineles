@@ -1,0 +1,29 @@
+CHINELENS v4 — PACK PWA PRÊT À DÉPLOYER (GRATUIT, SANS PUB, PLEIN ÉCRAN)
+=======================================================================
+
+Fichiers inclus (ne renommer AUCUN fichier) :
+- index.html             : Application complète autonome (zéro simulation)
+- manifest.json          : Configuration icône & lancement plein écran
+- sw.js                  : Service Worker hors-ligne & installation WebAPK
+- icon-192.png           : Icône écran d'accueil (192x192)
+- icon-512.png           : Icône haute définition (512x512)
+- icon-maskable-512.png  : Icône adaptative Android (zone sûre 80%)
+- apple-touch-icon.png   : Icône iOS Safari (180x180)
+
+Déploiement express sur GitHub Pages (100 % gratuit, faisable sur téléphone) :
+1. Décompresse ce ZIP dans un dossier sur ton téléphone.
+2. Sur github.com, crée un dépôt PUBLIC nommé "chinelens".
+3. Appuie sur "Add file" > "Upload files" et importe LES 7 FICHIERS CI-DESSUS
+   (directement à la racine du dépôt, pas dans un sous-dossier !).
+4. Valide avec "Commit changes".
+5. Va dans Settings > Pages > Source : "Deploy from a branch",
+   Branch : "main", Folder : "/ (root)" > "Save".
+6. Patiente 1 à 2 minutes et ouvre le lien https://TON-PSEUDO.github.io/chinelens/
+   dans Chrome Android.
+7. Menu (⋮) > "Installer l'application" (ou le bouton "Installer" dans les Réglages).
+8. Ouvre l'icône ChineLens depuis ton écran d'accueil, puis colle ta clé API
+   Gemini gratuite (créée sur https://aistudio.google.com/apikey) dans Réglages.
+
+RAPPEL SÉCURITÉ :
+Ne colle JAMAIS ta clé API dans le fichier index.html sur GitHub !
+Elle est stockée uniquement dans ton téléphone (localStorage).
